@@ -95,8 +95,14 @@ rm -f "$state/armed-theme-hook" "$state/armed-style-menu"
 note "removed theme-set hook"
 
 if [[ -f $ovt ]]; then
-  rm -f "$ovt"
-  note "removed $ovt"
+  # Remove the generated theme only when it is ours; a hand-written
+  # Omarchy.ovt must survive uninstall.
+  if grep -q 'io.github.alxwolfenstein97.omaobs' "$ovt" 2>/dev/null; then
+    rm -f "$ovt"
+    note "removed $ovt"
+  else
+    note "keeping $ovt (no OmaOBS ownership marker)"
+  fi
 fi
 
 # Drop Theme= when it still points at OmaOBS (THEME_ID).
