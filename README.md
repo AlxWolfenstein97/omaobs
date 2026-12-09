@@ -144,6 +144,11 @@ prompts for optional package drops.
 
 ## Install
 
+OmaOBS does not install OBS and does not pull it (Omarchy does not ship OBS on
+a fresh 4.5+ install either — that is not a bug). Bring your own OBS fork whose
+themes land in the standard path. Tested target: Arch `obs-studio` plus
+`obs-pipewire-audio-capture` for per-app audio.
+
 Workshop-style one paste (enable + integrate; installer asks [Y/n]):
 
 ```bash
