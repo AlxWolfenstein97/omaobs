@@ -47,7 +47,8 @@ the hook keeps pace after that). Same idea as OmaCursor / OmaBoot / OmaVT.
 - **Appearance → Extenders → OBS** in the Omarchy menu — same carousel picker as Unlock /
   Theme / Background.
 - **Live theme discovery** — every Omarchy theme with a `colors.toml` under
-  `~/.config/omarchy/themes` or `$OMARCHY_PATH/themes`.
+  `~/.config/omarchy/themes` or `$OMARCHY_PATH/themes`. Stock themes built for
+  other hardware are hidden, matching `omarchy theme list`.
 - **Mockups** — current OBS dock chrome (empty Scenes + Sources, black
   preview, empty mixer, Fade transitions, control stack) colored from that
   theme’s palette.
