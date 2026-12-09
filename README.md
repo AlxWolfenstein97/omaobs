@@ -192,19 +192,6 @@ omaobs sync                 # apply current desktop theme
 omaobs current
 ```
 
-## Fresh VM smoke test
-
-```sh
-omarchy plugin add https://github.com/AlxWolfenstein97/omaobs.git --enable
-# Appearance → Extenders → OBS appears without a shell restart; carousel tiles warm (needs python-pillow)
-# Pick a loud theme; confirm the surface updates (OBS Appearance theme / mockups; may need OBS already running or a restart once)
-# plugin add alone + reboot → quiet restores wiring only; run install.sh / arm-all for deps/hooks
-# Parallel install.sh: shared Pillow flock; siblings only ask for their own missing pkgs
-# ./uninstall.sh → this TTY: hook + Omarchy.ovt + Appearance.Theme cleared + optional pkg drop
-# Skip pkg prompts (n) + disable → reinstall → uninstall again → answer y if you want drops
-# With mangohud/goverlay kept, Pillow drop may fail — fine; clear/uninstall still work without Pillow
-```
-
 ## Disable vs remove
 
 | Action | What happens |
