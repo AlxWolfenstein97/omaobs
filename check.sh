@@ -28,6 +28,7 @@ selection = "#2A1848"
 red = "#FF3355"
 green = "#3DFF9A"
 yellow = "#FFD400"
+orange = "#FF8800"
 blue = "#5B7CFF"
 magenta = "#FF3D9A"
 cyan = "#00E8FF"
@@ -68,6 +69,8 @@ fi
 [[ -f $tmp/obs-themes/Omarchy.ovt ]] && pass "wrote Omarchy.ovt" || bad "wrote Omarchy.ovt"
 grep -q "io.github.alxwolfenstein97.omaobs" "$tmp/obs-themes/Omarchy.ovt" && pass "ovt id" || bad "ovt id"
 grep -q "rgb(255,61,154)" "$tmp/obs-themes/Omarchy.ovt" && pass "accent in ovt" || bad "accent in ovt"
+grep -q "qproperty-foregroundWarningColor: rgb(255,136,0)" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "meter warning uses orange" || bad "meter warning uses orange"
 grep -q "text_on_selected\|text_on_accent" "$tmp/obs-themes/Omarchy.ovt" && pass "on-accent text vars" || bad "on-accent text vars"
 # Fixture accent is loud pink → on_accent should be the dark background (#0b0618)
 grep -q "rgb(11,6,24)" "$tmp/obs-themes/Omarchy.ovt" && pass "dark ink on accent" || bad "dark ink on accent"

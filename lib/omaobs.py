@@ -248,6 +248,7 @@ def palette_from_theme(slug: str) -> dict[str, Any]:
     red = parse_hex(raw.get("red", ""), "#f38ba8")
     green = parse_hex(raw.get("green", ""), "#a6e3a1")
     yellow = parse_hex(raw.get("yellow", ""), "#f9e2af")
+    orange = parse_hex(raw.get("orange", ""), "#f6b6ab")
     blue = parse_hex(raw.get("blue", ""), accent)
     cyan = parse_hex(raw.get("cyan", ""), "#94e2d5")
     magenta = parse_hex(raw.get("magenta", ""), "#f5c2e7")
@@ -321,6 +322,7 @@ def palette_from_theme(slug: str) -> dict[str, Any]:
         "red": red,
         "green": green,
         "yellow": yellow,
+        "orange": orange,
         "blue": blue,
         "cyan": cyan,
         "magenta": magenta,
@@ -553,10 +555,10 @@ OBSQTDisplay {{
 
 VolumeMeter {{
     qproperty-backgroundNominalColor: {css_rgb(darken(palette['green'], 0.35))};
-    qproperty-backgroundWarningColor: {css_rgb(darken(palette['yellow'], 0.35))};
+    qproperty-backgroundWarningColor: {css_rgb(darken(palette['orange'], 0.35))};
     qproperty-backgroundErrorColor: {css_rgb(darken(palette['red'], 0.35))};
     qproperty-foregroundNominalColor: {css_rgb(palette['green'])};
-    qproperty-foregroundWarningColor: {css_rgb(palette['yellow'])};
+    qproperty-foregroundWarningColor: {css_rgb(palette['orange'])};
     qproperty-foregroundErrorColor: {css_rgb(palette['red'])};
 }}
 """
@@ -865,7 +867,7 @@ def render_mockup(palette: dict[str, Any], dest: Path, size: tuple[int, int] = M
     draw.text((mixer[0] + 10, mixer[1] + 8), "Audio Mixer", font=font_md, fill=hex_to_rgb(palette["text"]))
     meters = [
         ("Desktop", palette["green"], 0.15),
-        ("Mic/Aux", palette["yellow"], 0.08),
+        ("Mic/Aux", palette["orange"], 0.08),
         ("Chat", palette["green"], 0.22),
         ("Game", palette["primary"], 0.18),
     ]
