@@ -343,7 +343,8 @@ def palette_from_theme(slug: str) -> dict[str, Any]:
     primary = accent
     primary_light = lighten(accent, 0.12)
     primary_lighter = lighten(accent, 0.24)
-    primary_dark = darken(accent, 0.18)
+    # Catppuccin's OBS port keeps primary_dark on the accent itself.
+    primary_dark = accent
     primary_darker = darken(accent, 0.32)
 
     selected_bg = mix(accent, background, 0.22)
@@ -460,6 +461,9 @@ def render_ovt(palette: dict[str, Any]) -> str:
     --primary_dark: {css_rgb(palette['primary_dark'])};
     --primary_darker: {css_rgb(palette['primary_darker'])};
 
+    --warning: {css_rgb(palette['orange'])};
+    --danger: {css_rgb(palette['red'])};
+
     --bg_window: var(--grey7);
     --bg_base: var(--grey6);
     --bg_preview: var(--gray8);
@@ -471,7 +475,7 @@ def render_ovt(palette: dict[str, Any]) -> str:
     --text_inactive: {css_rgb(palette['text_inactive'])};
     --text_on_accent: {css_rgb(palette['on_accent'])};
     --text_on_selected: {css_rgb(palette['on_selected'])};
-    --text_on_hover: {css_rgb(palette['on_hover'])};
+    --text_on_hover: var(--text);
     --text_on_red: {css_rgb(palette['on_red'])};
 
     --border_color: var(--grey5);
@@ -482,9 +486,9 @@ def render_ovt(palette: dict[str, Any]) -> str:
 
     /* Softened vs raw accent — same idea as Chroma: keep accent readable */
     --list_item_bg_selected: {css_rgb(palette['selected_bg'])};
-    --list_item_bg_hover: {css_rgb(palette['hover_bg'])};
+    --list_item_bg_hover: var(--grey5);
 
-    --input_border: var(--grey2);
+    --input_border: var(--grey5);
     --input_border_hover: var(--grey2);
     --input_border_focus: var(--primary);
 
@@ -499,7 +503,7 @@ def render_ovt(palette: dict[str, Any]) -> str:
 
     --button_border: var(--grey5);
     --button_border_hover: var(--grey3);
-    --button_border_focus: var(--primary);
+    --button_border_focus: var(--grey3);
 
     --tab_bg: var(--bg_window);
     --tab_bg_hover: var(--grey3);
@@ -531,8 +535,8 @@ def render_ovt(palette: dict[str, Any]) -> str:
     --palette_mid: var(--bg_base);
     --palette_dark: var(--bg_window);
     --palette_shadow: var(--gray8);
-    --palette_highlight: {css_rgb(palette['selected_bg'])};
-    --palette_highlightedText: var(--text_on_selected);
+    --palette_highlight: var(--grey3);
+    --palette_highlightedText: var(--text);
     --palette_text: var(--text);
     --palette_text_active: var(--text);
     --palette_text_disabled: var(--text_disabled);

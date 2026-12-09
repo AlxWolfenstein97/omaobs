@@ -36,6 +36,7 @@ EOF
 
 export OMAOBS_HOME="$tmp"
 export OMAOBS_PLUGIN_DIR="$here"
+real_omarchy="${OMARCHY_PATH:-/usr/share/omarchy}"
 export OMARCHY_PATH="$tmp"
 export OMAOBS_OBS_THEMES="$tmp/obs-themes"
 export OMAOBS_USER_INI="$tmp/user.ini"
@@ -120,6 +121,17 @@ listed=$("$here/bin/omaobs" list)
 grep -qx 'stock-ok' <<<"$listed" && pass "stock theme listed" || bad "stock theme listed"
 grep -qx 'user-arm-only' <<<"$listed" && pass "user hardware theme kept" || bad "user hardware theme kept"
 grep -qx 'arm-only' <<<"$listed" && bad "stock hardware theme hidden" || pass "stock hardware theme hidden"
+
+# Catppuccin calibration: every OBS role, meter and badge must use the palette
+# slot Catppuccin's own OBS port uses (tests/catppuccin_parity.py). This is the
+# check that replaces eyeballing.
+if [[ -f $real_omarchy/themes/catppuccin/colors.toml ]]; then
+  if out=$(OMARCHY_PATH="$real_omarchy" HOME="$tmp/parity-home" python3 "$here/tests/catppuccin_parity.py" 2>&1); then
+    pass "${out##*$'\n'}"
+  else
+    bad "catppuccin parity: $out"
+  fi
+fi
 
 if command -v omarchy >/dev/null 2>&1; then
   if omarchy plugin validate "$here" >/dev/null 2>&1; then
