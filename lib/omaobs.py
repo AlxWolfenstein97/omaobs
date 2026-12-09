@@ -1362,7 +1362,6 @@ STYLE_EXTENDER_BLOCKS = (
     "omaobs",
     "omaboot",
     "omavt",
-    "omatty",
     "omahud",
 )
 
