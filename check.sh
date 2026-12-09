@@ -69,8 +69,14 @@ fi
 [[ -f $tmp/obs-themes/Omarchy.ovt ]] && pass "wrote Omarchy.ovt" || bad "wrote Omarchy.ovt"
 grep -q "io.github.alxwolfenstein97.omaobs" "$tmp/obs-themes/Omarchy.ovt" && pass "ovt id" || bad "ovt id"
 grep -q "rgb(255,61,154)" "$tmp/obs-themes/Omarchy.ovt" && pass "accent in ovt" || bad "accent in ovt"
-grep -q "qproperty-foregroundWarningColor: rgb(255,136,0)" "$tmp/obs-themes/Omarchy.ovt" \
-  && pass "meter warning uses orange" || bad "meter warning uses orange"
+grep -q "qproperty-backgroundWarningColor: rgb(255,136,0)" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "meter track uses raw orange" || bad "meter track uses raw orange"
+grep -q "qproperty-foregroundWarningColor: rgb(178,95,0)" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "meter peak shifts orange lightness" || bad "meter peak shifts orange lightness"
+grep -q "qproperty-foregroundNominalColor: rgb(0,240,115)" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "meter nominal peak shifted" || bad "meter nominal peak shifted"
+grep -q "qproperty-peakDecayRate: 23.4" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "meter peak decay" || bad "meter peak decay"
 grep -q "text_on_selected\|text_on_accent" "$tmp/obs-themes/Omarchy.ovt" && pass "on-accent text vars" || bad "on-accent text vars"
 # Fixture accent is loud pink → on_accent should be the dark background (#0b0618)
 grep -q "rgb(11,6,24)" "$tmp/obs-themes/Omarchy.ovt" && pass "dark ink on accent" || bad "dark ink on accent"

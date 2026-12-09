@@ -8,6 +8,7 @@ illustrative OBS chrome matched to the Appearance tile aspect — not live captu
 from __future__ import annotations
 
 import argparse
+import colorsys
 import configparser
 import multiprocessing as mp
 import os
@@ -149,6 +150,20 @@ def lighten(color: str, amount: float) -> str:
 
 def darken(color: str, amount: float) -> str:
     return mix(color, "#000000", amount)
+
+
+def shift_lightness(color: str, amount: float) -> str:
+    """Move HSL lightness by ``amount`` (0–1) without changing hue/saturation.
+
+    Catppuccin's OBS theme tunes its volume-meter peaks the same way: dark
+    flavors subtract 15% lightness and Latte adds 15%, so the meter keeps the
+    palette hue but does not blow out against the track behind it.
+    """
+    r, g, b = (c / 255.0 for c in hex_to_rgb(color))
+    hue, lightness, saturation = colorsys.rgb_to_hls(r, g, b)
+    lightness = max(0.0, min(1.0, lightness + amount))
+    r, g, b = colorsys.hls_to_rgb(hue, lightness, saturation)
+    return rgb_to_hex((round(r * 255), round(g * 255), round(b * 255)))
 
 
 def relative_luminance(color: str) -> float:
@@ -305,6 +320,28 @@ def palette_from_theme(slug: str) -> dict[str, Any]:
         [background, foreground],
     )
 
+    # VolumeMeter parity with Catppuccin's OBS theme: the track uses the raw
+    # palette tone, the peak shifts 15% away from it (down on dark flavors, up
+    # on light ones), and disabled states fall back to Omarchy's neutral roles.
+    meter_shift = -0.15 if dark else 0.15
+    meter = {
+        "nominal": green,
+        "warning": orange,
+        "error": red,
+        "peak_nominal": shift_lightness(green, meter_shift),
+        "peak_warning": shift_lightness(orange, meter_shift),
+        "peak_error": shift_lightness(red, meter_shift),
+        "nominal_off": lighter_background,
+        "warning_off": dark_foreground,
+        "error_off": light_foreground,
+        "peak_nominal_off": selection,
+        "peak_warning_off": muted,
+        "peak_error_off": dark_foreground,
+        "magnitude": lighter_background,
+        "major_tick": foreground,
+        "minor_tick": dark_foreground,
+    }
+
     return {
         "slug": slugify(slug),
         "name": pretty_name(slug),
@@ -340,6 +377,7 @@ def palette_from_theme(slug: str) -> dict[str, Any]:
         "primary_dark": primary_dark,
         "primary_darker": primary_darker,
         **grays,
+        "meter": meter,
         "button_bg_red": darken(red, 0.35) if dark else mix(red, background, 0.55),
         "button_bg_red_hover": darken(red, 0.2) if dark else mix(red, background, 0.4),
         "button_bg_red_down": darken(red, 0.5) if dark else mix(red, background, 0.65),
@@ -554,12 +592,25 @@ OBSQTDisplay {{
 }}
 
 VolumeMeter {{
-    qproperty-backgroundNominalColor: {css_rgb(darken(palette['green'], 0.35))};
-    qproperty-backgroundWarningColor: {css_rgb(darken(palette['orange'], 0.35))};
-    qproperty-backgroundErrorColor: {css_rgb(darken(palette['red'], 0.35))};
-    qproperty-foregroundNominalColor: {css_rgb(palette['green'])};
-    qproperty-foregroundWarningColor: {css_rgb(palette['orange'])};
-    qproperty-foregroundErrorColor: {css_rgb(palette['red'])};
+    qproperty-backgroundNominalColor: {css_rgb(palette['meter']['nominal'])};
+    qproperty-backgroundWarningColor: {css_rgb(palette['meter']['warning'])};
+    qproperty-backgroundErrorColor: {css_rgb(palette['meter']['error'])};
+
+    qproperty-foregroundNominalColor: {css_rgb(palette['meter']['peak_nominal'])};
+    qproperty-foregroundWarningColor: {css_rgb(palette['meter']['peak_warning'])};
+    qproperty-foregroundErrorColor: {css_rgb(palette['meter']['peak_error'])};
+
+    qproperty-backgroundNominalColorDisabled: {css_rgb(palette['meter']['nominal_off'])};
+    qproperty-backgroundWarningColorDisabled: {css_rgb(palette['meter']['warning_off'])};
+    qproperty-backgroundErrorColorDisabled: {css_rgb(palette['meter']['error_off'])};
+    qproperty-foregroundNominalColorDisabled: {css_rgb(palette['meter']['peak_nominal_off'])};
+    qproperty-foregroundWarningColorDisabled: {css_rgb(palette['meter']['peak_warning_off'])};
+    qproperty-foregroundErrorColorDisabled: {css_rgb(palette['meter']['peak_error_off'])};
+
+    qproperty-magnitudeColor: {css_rgb(palette['meter']['magnitude'])};
+    qproperty-majorTickColor: {css_rgb(palette['meter']['major_tick'])};
+    qproperty-minorTickColor: {css_rgb(palette['meter']['minor_tick'])};
+    qproperty-peakDecayRate: 23.4;
 }}
 """
 
@@ -739,7 +790,7 @@ MOCKUP_SIZE = (1536, 864)
 SAFE_X = 120
 SAFE_Y = 48
 # Bump when render_mockup chrome changes so cached tiles re-draw.
-MOCKUP_LAYOUT_VERSION = "2"
+MOCKUP_LAYOUT_VERSION = "3"
 
 
 def _input_token(path: Path | None) -> str:
@@ -827,19 +878,20 @@ def render_mockup(palette: dict[str, Any], dest: Path, size: tuple[int, int] = M
     draw.rectangle(sel, fill=hex_to_rgb(palette["selected_bg"]))
     draw.text((sel[0] + 10, sel[1] + 6), "Scene", font=font_sm, fill=hex_to_rgb(palette["on_selected"]))
 
-    # Sources — Media / Game / Chat (no Display Capture, matching the capture)
+    # Sources — bare window, matching the clean reference capture.
     draw.text((sources[0] + 10, sources[1] + 8), "Sources", font=font_md, fill=hex_to_rgb(palette["text"]))
-    src_rows = ["Media", "Game", "Chat"]
-    sy = sources[1] + 36
-    for index, label in enumerate(src_rows):
-        row = (sources[0] + 6, sy, sources[2] - 6, sy + 28)
-        if index == 1:
-            draw.rectangle(row, fill=hex_to_rgb(palette["selected_bg"]))
-            ink = palette["on_selected"]
-        else:
-            ink = palette["text"]
-        draw.text((row[0] + 10, row[1] + 5), label, font=font_sm, fill=hex_to_rgb(ink))
-        sy += 32
+    draw.text(
+        (sources[0] + 14, sources[1] + 42),
+        "No source selected",
+        font=font_sm,
+        fill=hex_to_rgb(palette["text_muted"]),
+    )
+    draw.text(
+        (sources[0] + 14, sources[1] + 68),
+        "No sources yet.",
+        font=font_sm,
+        fill=hex_to_rgb(palette["text_muted"]),
+    )
 
     # Preview canvas — empty black (no display capture)
     pad = 10
@@ -865,23 +917,19 @@ def render_mockup(palette: dict[str, Any], dest: Path, size: tuple[int, int] = M
     draw.rectangle(controls, fill=hex_to_rgb(palette["grey6"]))
 
     draw.text((mixer[0] + 10, mixer[1] + 8), "Audio Mixer", font=font_md, fill=hex_to_rgb(palette["text"]))
-    meters = [
-        ("Desktop", palette["green"], 0.15),
-        ("Mic/Aux", palette["orange"], 0.08),
-        ("Chat", palette["green"], 0.22),
-        ("Game", palette["primary"], 0.18),
-    ]
-    mw = max(36, (mixer[2] - mixer[0] - 24) // len(meters) - 10)
-    mx = mixer[0] + 14
-    bar_top = mixer[1] + 40
-    bar_bot = mixer[3] - 28
-    for label, color, level in meters:
-        draw.text((mx, bar_top - 18), label[:7], font=font_sm, fill=hex_to_rgb(palette["text_muted"]))
-        bar = (mx + 8, bar_top, mx + 8 + 18, bar_bot)
-        draw.rectangle(bar, fill=hex_to_rgb(palette["gray8"]))
-        fill_h = max(4, int((bar[3] - bar[1]) * level))
-        draw.rectangle((bar[0], bar[3] - fill_h, bar[2], bar[3]), fill=hex_to_rgb(color))
-        mx += mw
+    # No audio devices/sources — the bare OBS window the reference was shot from.
+    draw.text(
+        (mixer[0] + 14, mixer[1] + 42),
+        "0 hidden",
+        font=font_sm,
+        fill=hex_to_rgb(palette["text_muted"]),
+    )
+    draw.text(
+        (mixer[0] + 14, mixer[1] + 70),
+        "No audio sources",
+        font=font_sm,
+        fill=hex_to_rgb(palette["text_muted"]),
+    )
 
     draw.text((transitions[0] + 10, transitions[1] + 8), "Scene Transitions", font=font_sm, fill=hex_to_rgb(palette["text"]))
     draw_round_rect(

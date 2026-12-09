@@ -48,8 +48,9 @@ the hook keeps pace after that). Same idea as OmaCursor / OmaBoot / OmaVT.
   Theme / Background.
 - **Live theme discovery** — every Omarchy theme with a `colors.toml` under
   `~/.config/omarchy/themes` or `$OMARCHY_PATH/themes`.
-- **Mockups** — current OBS dock chrome (Scenes + Sources, empty preview,
-  mixer, Fade transitions, control stack) colored from that theme’s palette.
+- **Mockups** — current OBS dock chrome (empty Scenes + Sources, black
+  preview, empty mixer, Fade transitions, control stack) colored from that
+  theme’s palette.
 - **OBS format** — a Yami variant at
   `~/.config/obs-studio/themes/Omarchy.ovt`.
 - **Apply** — sets `Appearance.Theme` + `AutoReload=true` in `user.ini`, so a
@@ -64,12 +65,22 @@ from every `colors.toml`.
 
 **How it was done**
 
-1. Apply OmaOBS on official **Hackerman**, open OBS (Display Capture parked so the
-   preview stays empty and readable).
-2. Capture the window (OMCP + grim) — Scenes/Sources left, black preview,
-   Audio Mixer + Scene Transitions + Controls along the bottom.
+1. Apply OmaOBS on official **Hackerman**, then open OBS on a blank scene
+   collection with no sources and no audio devices — the window stays bare.
+2. Capture the window (OMCP + grim) — empty Scenes/Sources left, black preview,
+   empty Audio Mixer + Scene Transitions + Controls along the bottom.
 3. Trace that chrome in `lib/omaobs.py`, carousel-safe (SAFE_X=120), then
    recolor from each theme’s Yami gray/primary roles.
+
+**Color parity.** The window/base/preview roles follow Omarchy’s Qt engine
+(`dark_background` chrome, `background` content, `darker_background` preview)
+and Catppuccin’s OBS theme (`mantle` / `base` / `crust` in the Mocha and Latte
+reference files). Volume-meter tracks use the raw palette tone; peaks shift
+HSL lightness by 15% away from the track (down on dark flavours, up on light
+ones), exactly like Catppuccin’s OBS theme — nominal and error peaks match
+Mocha/Latte to within one channel. Warning uses the theme’s `orange` (peach
+role), so its hue follows the theme rather than hard-coding Catppuccin peach.
+Disabled tracks, ticks and `peakDecayRate` use the same Yami/Catppuccin roles.
 
 **Compare — live OmaOBS window vs generated mockup (same theme):**
 
@@ -172,7 +183,7 @@ omarchy plugin enable io.github.alxwolfenstein97.omaobs
 1. `bin/omaobs-switcher` renders PNG mockups into
    `~/.cache/omarchy/omaobs/previews/`, then opens `omarchy-menu-images`.
 2. On selection, `bin/omaobs-set` maps `colors.toml` → Yami `@OBSThemeVars`
-   (grays, primary/accent, text, stream/record reds, meter colors) and writes
+   (grays, primary/accent, text, stream/record reds, meter tracks/peaks) and writes
    `Omarchy.ovt` with a stable id `io.github.alxwolfenstein97.omaobs`.
 3. `user.ini` gets `Appearance.Theme` + `AutoReload=true`.
 4. `~/.config/omarchy/hooks/theme-set.d/omaobs` runs `omaobs sync` after every
