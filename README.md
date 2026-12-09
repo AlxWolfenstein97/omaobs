@@ -72,15 +72,34 @@ from every `colors.toml`.
 3. Trace that chrome in `lib/omaobs.py`, carousel-safe (SAFE_X=120), then
    recolor from each theme’s Yami gray/primary roles.
 
-**Color parity.** The window/base/preview roles follow Omarchy’s Qt engine
-(`dark_background` chrome, `background` content, `darker_background` preview)
-and Catppuccin’s OBS theme (`mantle` / `base` / `crust` in the Mocha and Latte
-reference files). Volume-meter tracks use the raw palette tone; peaks shift
-HSL lightness by 15% away from the track (down on dark flavours, up on light
-ones), exactly like Catppuccin’s OBS theme — nominal and error peaks match
-Mocha/Latte to within one channel. Warning uses the theme’s `orange` (peach
-role), so its hue follows the theme rather than hard-coding Catppuccin peach.
-Disabled tracks, ticks and `peakDecayRate` use the same Yami/Catppuccin roles.
+**Color parity.** The window/content/preview roles follow Omarchy’s palette
+(`dark_background` chrome, `background` content, `darker_background` preview),
+which is the same ordering Catppuccin’s OBS variant uses for
+`mantle` / `base` / `crust`. The rest of the neutral ramp follows the same
+mapping Catppuccin applies to Yami:
+
+- scrollbars: `darker_background` track, `lighter_background` handle,
+  `selection` hover, `muted` down.
+- tabs: window-coloured tabs, `selection` hover, `lighter_background` pressed,
+  muted borders, accent focus/selected.
+- inputs and buttons: `lighter_background` raised, `selection` hover,
+  `darker_background` pressed, `background` disabled; inputs sink to
+  `background` on hover/focus with a `muted` border.
+- sliders and the T-bar follow the theme accent, since Yami hard-codes its
+  own blue for them.
+- mixer category badges: `selection`/magenta, `muted`/text (pinned),
+  `lighter_background` with magenta, yellow, muted and green for
+  hidden/unassigned/inactive/preview.
+- Qt palette roles, links and visited links derive from the same ramp
+  (accent and magenta), and checked buttons use the contrast ink.
+
+Volume-meter tracks use the raw palette tone; peaks shift HSL lightness by
+15% away from the track (down on dark flavours, up on light ones), exactly
+like Catppuccin’s OBS theme — nominal and error peaks match Mocha/Latte to
+within one channel, and the same rule runs against each theme’s own green,
+orange and red. Disabled tracks and ticks use the same Yami/Catppuccin roles.
+OBS 33 does not expose `peakDecayRate`, so OmaOBS leaves it out (Catppuccin’s
+variant still sets it and logs a warning).
 
 **Compare — live OmaOBS window vs generated mockup (same theme):**
 

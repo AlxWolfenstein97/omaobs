@@ -75,11 +75,27 @@ grep -q "qproperty-foregroundWarningColor: rgb(178,95,0)" "$tmp/obs-themes/Omarc
   && pass "meter peak shifts orange lightness" || bad "meter peak shifts orange lightness"
 grep -q "qproperty-foregroundNominalColor: rgb(0,240,115)" "$tmp/obs-themes/Omarchy.ovt" \
   && pass "meter nominal peak shifted" || bad "meter nominal peak shifted"
-grep -q "qproperty-peakDecayRate: 23.4" "$tmp/obs-themes/Omarchy.ovt" \
-  && pass "meter peak decay" || bad "meter peak decay"
+grep -q "peakDecayRate" "$tmp/obs-themes/Omarchy.ovt" \
+  && bad "no unsupported peakDecayRate" || pass "no unsupported peakDecayRate"
 grep -q "text_on_selected\|text_on_accent" "$tmp/obs-themes/Omarchy.ovt" && pass "on-accent text vars" || bad "on-accent text vars"
 # Fixture accent is loud pink → on_accent should be the dark background (#0b0618)
 grep -q "rgb(11,6,24)" "$tmp/obs-themes/Omarchy.ovt" && pass "dark ink on accent" || bad "dark ink on accent"
+grep -q "^QSlider::sub-page:horizontal," "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "slider fill follows accent" || bad "slider fill follows accent"
+grep -q "background-color: var(--primary);" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "slider uses primary" || bad "slider uses primary"
+grep -q "VolumeControl.volume-unassigned .mixer-category" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "mixer badge roles" || bad "mixer badge roles"
+grep -q "color: rgb(255,212,0);" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "unassigned badge uses yellow" || bad "unassigned badge uses yellow"
+grep -q -- "--scrollbar_bg: var(--gray8);" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "scrollbar track on crust" || bad "scrollbar track on crust"
+grep -q -- "--palette_link: var(--primary);" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "palette link follows accent" || bad "palette link follows accent"
+grep -q -- "--palette_linkVisited: rgb(255,61,154);" "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "palette visited uses magenta" || bad "palette visited uses magenta"
+grep -q "QPushButton:checked," "$tmp/obs-themes/Omarchy.ovt" \
+  && pass "checked button contrast rule" || bad "checked button contrast rule"
 grep -q "Theme=io.github.alxwolfenstein97.omaobs" "$tmp/user.ini" && pass "user.ini Theme" || bad "user.ini Theme"
 grep -q "AutoReload=true" "$tmp/user.ini" && pass "AutoReload" || bad "AutoReload"
 [[ "$(cat "$tmp/state/current")" == "fixture" ]] && pass "state current" || bad "state current"

@@ -364,7 +364,10 @@ def palette_from_theme(slug: str) -> dict[str, Any]:
         "cyan": cyan,
         "magenta": magenta,
         "text": text,
+        "text_light": light_foreground,
         "text_muted": text_muted,
+        "text_disabled": text_muted,
+        "text_inactive": light_foreground,
         "on_accent": on_accent,
         "on_selected": on_selected,
         "on_hover": on_hover,
@@ -422,8 +425,10 @@ def render_ovt(palette: dict[str, Any]) -> str:
     --bg_preview: var(--gray8);
 
     --text: {css_rgb(palette['text'])};
-    --text_light: {css_rgb(palette['text'])};
+    --text_light: {css_rgb(palette['text_light'])};
     --text_muted: {css_rgb(palette['text_muted'])};
+    --text_disabled: {css_rgb(palette['text_disabled'])};
+    --text_inactive: {css_rgb(palette['text_inactive'])};
     --text_on_accent: {css_rgb(palette['on_accent'])};
     --text_on_selected: {css_rgb(palette['on_selected'])};
     --text_on_hover: {css_rgb(palette['on_hover'])};
@@ -432,20 +437,20 @@ def render_ovt(palette: dict[str, Any]) -> str:
     --border_color: var(--grey5);
 
     --input_bg: var(--grey5);
-    --input_bg_hover: var(--grey3);
-    --input_bg_focus: var(--grey3);
+    --input_bg_hover: var(--grey6);
+    --input_bg_focus: var(--grey6);
 
     /* Softened vs raw accent — same idea as Chroma: keep accent readable */
     --list_item_bg_selected: {css_rgb(palette['selected_bg'])};
     --list_item_bg_hover: {css_rgb(palette['hover_bg'])};
 
     --input_border: var(--grey2);
-    --input_border_hover: var(--primary_light);
+    --input_border_hover: var(--grey2);
     --input_border_focus: var(--primary);
 
     --button_bg: var(--grey5);
-    --button_bg_hover: {css_rgb(palette['hover_bg'])};
-    --button_bg_down: var(--primary_dark);
+    --button_bg_hover: var(--grey3);
+    --button_bg_down: var(--gray8);
     --button_bg_disabled: var(--grey6);
 
     --button_bg_red: {css_rgb(palette['button_bg_red'])};
@@ -453,33 +458,49 @@ def render_ovt(palette: dict[str, Any]) -> str:
     --button_bg_red_down: {css_rgb(palette['button_bg_red_down'])};
 
     --button_border: var(--grey5);
-    --button_border_hover: var(--primary_light);
+    --button_border_hover: var(--grey3);
     --button_border_focus: var(--primary);
 
-    --tab_bg: var(--input_bg);
+    --tab_bg: var(--bg_window);
     --tab_bg_hover: var(--grey3);
-    --tab_bg_down: {css_rgb(palette['selected_bg'])};
-    --tab_border: var(--grey3);
-    --tab_border_hover: var(--primary_light);
-    --tab_border_focus: var(--primary);
+    --tab_bg_down: var(--grey5);
+    --tab_bg_disabled: var(--bg_window);
+    --tab_border: var(--text_muted);
+    --tab_border_hover: var(--text_muted);
+    --tab_border_focus: var(--primary_light);
     --tab_border_selected: var(--primary);
 
+    --separator_hover: var(--text_light);
+
+    --scrollbar_bg: var(--gray8);
     --scrollbar_handle: var(--grey5);
-    --scrollbar_hover: var(--primary_light);
-    --scrollbar_down: var(--grey3);
-    --scrollbar_border: var(--grey5);
+    --scrollbar_hover: var(--grey3);
+    --scrollbar_down: var(--grey2);
+    --scrollbar_border: var(--grey3);
 
     --toolbutton_bg: var(--grey5);
-    --toolbutton_bg_hover: {css_rgb(palette['hover_bg'])};
-    --toolbutton_bg_down: var(--primary_dark);
+    --toolbutton_bg_hover: var(--grey3);
+    --toolbutton_bg_down: var(--gray8);
 
     --palette_window: var(--bg_window);
     --palette_windowText: var(--text);
-    --palette_base: var(--bg_base);
+    --palette_base: var(--bg_window);
+    --palette_alternateBase: var(--gray8);
+    --palette_brightText: var(--text_inactive);
+    --palette_light: var(--grey5);
+    --palette_mid: var(--bg_base);
+    --palette_dark: var(--bg_window);
+    --palette_shadow: var(--gray8);
     --palette_highlight: {css_rgb(palette['selected_bg'])};
     --palette_highlightedText: var(--text_on_selected);
     --palette_text: var(--text);
+    --palette_text_active: var(--text);
+    --palette_text_disabled: var(--text_disabled);
+    --palette_text_inactive: var(--text_inactive);
+    --palette_button: var(--button_bg);
     --palette_buttonText: var(--text);
+    --palette_link: var(--primary);
+    --palette_linkVisited: {css_rgb(palette['magenta'])};
 }}
 
 /* Yami hard-codes selection-color / selected item text to --text (light on
@@ -546,6 +567,54 @@ QTreeWidget::item:hover {{
     color: var(--text_on_hover);
 }}
 
+/* Yami hardcodes slider/T-bar fills to --blue2, so every theme without an
+ * override kept OBS blue. Follow the theme accent instead. */
+QSlider::sub-page:horizontal,
+QSlider::add-page:vertical,
+.slider-tbar::sub-page:horizontal {{
+    background-color: var(--primary);
+}}
+
+/* Mixer category badges — Catppuccin's OBS variant remaps Yami's fixed
+ * blue/purple/yellow badges onto the neutral surface ramp plus accent roles. */
+VolumeControl .mixer-category {{
+    background: var(--grey3);
+    color: {css_rgb(palette['magenta'])};
+}}
+
+VolumeControl.volume-pinned .mixer-category {{
+    background: var(--grey2);
+    color: var(--text);
+}}
+
+VolumeControl.volume-hidden .mixer-category {{
+    background: var(--grey5);
+    color: {css_rgb(palette['magenta'])};
+}}
+
+VolumeControl.volume-unassigned .mixer-category {{
+    background: var(--grey5);
+    color: {css_rgb(palette['yellow'])};
+}}
+
+VolumeControl.volume-inactive .mixer-category {{
+    background: var(--grey5);
+    color: var(--text_muted);
+}}
+
+VolumeControl.volume-preview .mixer-category {{
+    background: var(--grey5);
+    color: {css_rgb(palette['green'])};
+}}
+
+/* Checked buttons sit on the raw accent; Yami keeps --text on them, which
+ * clashes on light accents. Use the contrast ink like Catppuccin's variant. */
+QPushButton:checked,
+QPushButton:checked:hover,
+QPushButton:checked:focus {{
+    color: var(--text_on_accent);
+}}
+
 .button-primary,
 .button-primary:hover,
 .button-primary:focus {{
@@ -610,7 +679,6 @@ VolumeMeter {{
     qproperty-magnitudeColor: {css_rgb(palette['meter']['magnitude'])};
     qproperty-majorTickColor: {css_rgb(palette['meter']['major_tick'])};
     qproperty-minorTickColor: {css_rgb(palette['meter']['minor_tick'])};
-    qproperty-peakDecayRate: 23.4;
 }}
 """
 
