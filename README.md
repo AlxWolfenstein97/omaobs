@@ -23,7 +23,7 @@ omarchy plugin add https://github.com/AlxWolfenstein97/omaobs.git --enable
 ~/.config/omarchy/plugins/io.github.alxwolfenstein97.omaobs/install.sh
 ```
 
-The second line asks before it adds an OBS entry to your Appearance menu and
+The second line asks before it adds an OBS Studio entry to your Appearance menu and
 keeps OBS in step with theme switches. If Pillow (`python-pillow`, which draws
 the picker's pictures) isn't installed yet, it offers to install that too. Add
 `--yes` to answer yes to everything.
@@ -35,7 +35,7 @@ theme. After that, theme switches show up in OBS straight away.
 
 - **Switch themes as usual.** OBS picks up the new colors on its own, even
   while it's open.
-- **Pick a look by hand** in **Appearance > Extenders > OBS**. It's the same
+- **Pick a look by hand** in **Appearance > Extenders > OBS Studio**. It's the same
   image picker as Theme and Background, with one picture per installed theme.
 - **Mix themes.** Pick a different theme there than your desktop's, and OBS
   keeps it when you change the desktop theme. Pick your desktop's own theme
@@ -84,8 +84,8 @@ longer story of the family.
   defaults (10 and 1) are written too. Uninstall removes `Theme` only while it
   still points at OmaOBS.
 - **The Appearance menu entry**, between `// omaobs:start` markers. Install
-  keeps the Extenders in one order (`Cursor`, `OBS`, `Boot`, `TTYColors`, `MangoHud`,
-  `LibreOffice`) under a shared lock, and removes leftover rows of siblings
+  keeps the Extenders in one order (`Boot Menu`, `Console`, `OBS Studio`, `Office`, `Game Overlay`,
+  `Pointer`; [Chroma's README](https://github.com/AlxWolfenstein97/chroma#the-extenders-menu) says why) under a shared lock, and removes leftover rows of siblings
   whose folder was deleted without their uninstaller.
 - **A theme-set hook** at `~/.config/omarchy/hooks/theme-set.d/omaobs`,
   which runs `omaobs sync` after every theme change. It's marked

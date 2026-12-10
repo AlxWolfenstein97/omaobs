@@ -1231,8 +1231,9 @@ def install_menu_entry() -> None:
             "appearance.extenders.obs",
             {
                 "icon": "󰕧",
-                "label": "OBS",
-                "description": "Preview Omarchy palettes on a mock OBS window and apply a Yami theme",
+                "label": "OBS Studio",
+                "aliases": ["obs", "obs studio", "streaming", "recording"],
+                "description": "Give OBS Studio the colors of any Omarchy theme",
                 "action": menu_action(),
             },
         )
@@ -1299,10 +1300,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("switcher", help="Open the mockup picker and print the selected slug").set_defaults(
         func=cmd_switcher
     )
-    sub.add_parser("install-menu", help="Add Appearance > Extenders > OBS to the Omarchy menu").set_defaults(
+    sub.add_parser("install-menu", help="Add Appearance > Extenders > OBS Studio to the Omarchy menu").set_defaults(
         func=cmd_install_menu
     )
-    sub.add_parser("uninstall-menu", help="Remove the Appearance > Extenders > OBS menu entry").set_defaults(
+    sub.add_parser("uninstall-menu", help="Remove the Appearance > Extenders > OBS Studio menu entry").set_defaults(
         func=cmd_uninstall_menu
     )
     return parser

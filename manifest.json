@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.alxwolfenstein97.omaobs",
   "name": "OmaOBS",
-  "version": "1.1.27",
+  "version": "1.1.28",
   "author": "AlxWolfenstein97",
   "license": "MIT",
-  "description": "Appearance → Extenders → OBS: OBS Studio themes from colors.toml.",
+  "description": "Appearance → Extenders → OBS Studio: OBS themes made from your Omarchy theme's colors.toml.",
   "homepage": "https://github.com/AlxWolfenstein97/omaobs",
   "repository": "https://github.com/AlxWolfenstein97/omaobs",
   "kinds": [
