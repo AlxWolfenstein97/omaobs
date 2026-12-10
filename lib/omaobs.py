@@ -770,7 +770,7 @@ MOCKUP_SIZE = (1536, 864)
 SAFE_X = 120
 SAFE_Y = 48
 # Bump when render_mockup chrome changes so cached tiles re-draw.
-MOCKUP_LAYOUT_VERSION = "4"
+MOCKUP_LAYOUT_VERSION = "5"
 
 _WALLPAPER_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
 # OBS draws the selected source's frame in its own fixed red; themes don't
@@ -844,7 +844,7 @@ def render_mockup(
     img = Image.new("RGB", size, rgb("gray8"))
     draw = ImageDraw.Draw(img)
 
-    f_menu = _ui_font(19)
+    f_menu = _ui_font(17)
     f_head = _ui_font(21, medium=True)
     f_body = _ui_font(19)
     f_btn = _ui_font(19, medium=True)
@@ -855,9 +855,11 @@ def render_mockup(
 
     # Menu bar
     menu_h = 34
+    # Text stays out of the middle band (about 604-932 of 1536) that the
+    # picker's side stripes show; only the preview, meters and panels cross it.
     draw.text(
         (x0 + 14, y0 + 6),
-        "File    Edit    View    Docks    Profile    Scene Collection    Tools    Help",
+        "  ".join(("File", "Edit", "View", "Docks", "Profile", "Scene Collection", "Tools", "Help")),
         font=f_menu,
         fill=rgb("text"),
     )
@@ -925,8 +927,8 @@ def render_mockup(
     dock_top = body_bottom + 4
     dock_bottom = y1 - status_h - 4
     span = x1 - x0 - 12
-    mixer = (x0 + 6, dock_top, x0 + 6 + int(span * 0.52), dock_bottom)
-    transitions = (mixer[2] + 6, dock_top, mixer[2] + 6 + int(span * 0.18), dock_bottom)
+    mixer = (x0 + 6, dock_top, 952, dock_bottom)
+    transitions = (mixer[2] + 6, dock_top, mixer[2] + 6 + int(span * 0.17), dock_bottom)
     controls = (transitions[2] + 6, dock_top, x1 - 6, dock_bottom)
     dock(mixer, "Audio Mixer")
     dock(transitions, "Scene Transitions")
@@ -939,8 +941,8 @@ def render_mockup(
     ):
         top = mixer[1] + 48 + index * 84
         draw.text((mixer[0] + 20, top), label, font=f_body, fill=rgb("text"))
-        lw = draw.textlength(db, font=f_body)
-        draw.text((mixer[2] - 20 - lw, top), db, font=f_body, fill=rgb("text_muted"))
+        lw = draw.textlength(label, font=f_body)
+        draw.text((mixer[0] + 20 + lw + 18, top), db, font=f_body, fill=rgb("text_muted"))
         bar_y = top + 34
         left = mixer[0] + 20
         # Track in the meter's background colors, the live level over it.
@@ -983,10 +985,11 @@ def render_mockup(
     # Status bar
     sy = y1 - status_h
     draw.rectangle((x0, sy, x1, y1), fill=rgb("grey7"))
-    dot = (x1 - 560, sy + 11, x1 - 550, sy + 21)
-    draw.ellipse(dot, fill=rgb("red"))
-    draw.text((x1 - 540, sy + 4), "LIVE 00:42:17     REC 00:00:00     CPU 2.1%     60.00 / 60.00 FPS",
-              font=f_body, fill=rgb("text_muted"))
+    status = "LIVE 00:42:17    CPU 2.1%    60.00 / 60.00 FPS"
+    sw = draw.textlength(status, font=f_body)
+    sx = max(950, int(x1 - 16 - sw))
+    draw.ellipse((sx - 20, sy + 11, sx - 10, sy + 21), fill=rgb("red"))
+    draw.text((sx, sy + 4), status, font=f_body, fill=rgb("text_muted"))
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     img.save(dest, format="PNG", compress_level=3)
