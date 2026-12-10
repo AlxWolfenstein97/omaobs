@@ -940,13 +940,6 @@ def generate_preview(slug: str, *, force: bool = False) -> Path:
     return dest
 
 
-def bust_image_picker_cache(preview_root: Path) -> None:
-    omakit.bust_image_picker_cache(
-        preview_root,
-        Path(os.environ.get("OMAOBS_IMAGE_SELECTOR_CACHE", home() / ".cache/omarchy/image-selector")),
-    )
-
-
 def _preload_render() -> None:
     """Import Pillow before forking so every worker inherits it."""
     Image._load()
@@ -984,7 +977,6 @@ def generate_all_previews() -> list[Path]:
                 out.append(fut.result())
             except Exception as error:  # noqa: BLE001
                 note(f"preview {slug}: {error}")
-    bust_image_picker_cache(preview_root)
     return out
 
 
