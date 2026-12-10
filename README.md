@@ -84,7 +84,7 @@ longer story of the family.
   defaults (10 and 1) are written too. Uninstall removes `Theme` only while it
   still points at OmaOBS.
 - **The Appearance menu entry**, between `// omaobs:start` markers. Install
-  keeps the Extenders in one order (`Cursor`, `OBS`, `Boot`, `VT`, `HUD`,
+  keeps the Extenders in one order (`Cursor`, `OBS`, `Boot`, `TTYColors`, `MangoHud`,
   `LibreOffice`) under a shared lock, and removes leftover rows of siblings
   whose folder was deleted without their uninstaller.
 - **A theme-set hook** at `~/.config/omarchy/hooks/theme-set.d/omaobs`,
