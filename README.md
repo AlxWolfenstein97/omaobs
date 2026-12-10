@@ -57,6 +57,9 @@ the hook keeps pace after that). Same idea as OmaCursor / OmaBoot / OmaVT.
 - **Apply** — sets `Appearance.Theme` + `AutoReload=true` in `user.ini`, so a
   running OBS that already uses Omarchy hot-reloads when the palette changes.
 - **theme-set hook** — `omarchy theme set …` keeps OBS in step automatically.
+- **Theme mixing** — pick a different theme than the desktop's and OBS keeps
+  it through desktop theme switches. Pick the desktop's own theme, or run
+  `omaobs follow`, and it follows the desktop again.
 
 ## Mockups: True Theme Vibe (live OBS as layout base)
 
@@ -207,7 +210,7 @@ omarchy plugin enable io.github.alxwolfenstein97.omaobs
    `Omarchy.ovt` with a stable id `io.github.alxwolfenstein97.omaobs`.
 3. `user.ini` gets `Appearance.Theme` + `AutoReload=true`.
 4. `~/.config/omarchy/hooks/theme-set.d/omaobs` runs `omaobs sync` after every
-   desktop theme change.
+   desktop theme change (it keeps a pinned theme).
 
 First time with OBS already open: restart OBS once so it discovers the Omarchy
 theme. After that, palette switches hot-reload via `Appearance.AutoReload`.
@@ -218,8 +221,9 @@ CLI:
 omaobs list
 omaobs preview              # warm all mockups
 omaobs switcher             # picker → prints slug
-omaobs set tokyo-night      # generate + apply
-omaobs sync                 # apply current desktop theme
+omaobs set tokyo-night      # generate + apply; pins unless it's the desktop's theme
+omaobs follow               # stop pinning, follow the desktop
+omaobs sync                 # apply the pin, or the desktop's theme
 omaobs current
 ```
 

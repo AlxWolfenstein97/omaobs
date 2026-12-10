@@ -141,6 +141,25 @@ if command -v omarchy >/dev/null 2>&1; then
   fi
 fi
 
+# Theme mixing: a different theme pins; the desktop's own theme or `follow` unpins.
+mkdir -p "$tmp/.config/omarchy/themes/second"
+sed 's/^accent = .*/accent = "#33CC66"/' "$tmp/themes/fixture/colors.toml" >"$tmp/.config/omarchy/themes/second/colors.toml"
+"$here/bin/omaobs" set second --quiet
+[[ $(cat "$tmp/state/pin" 2>/dev/null) == second ]] && pass "picking another theme pins it" || bad "picking another theme pins it"
+"$here/bin/omaobs" sync --quiet
+[[ $("$here/bin/omaobs" current) == second ]] && pass "desktop sync keeps the pin" || bad "desktop sync keeps the pin"
+"$here/bin/omaobs" set fixture --quiet
+[[ ! -e $tmp/state/pin ]] && pass "picking the desktop theme unpins" || bad "picking the desktop theme unpins"
+"$here/bin/omaobs" set second --quiet
+"$here/bin/omaobs" follow --quiet
+[[ ! -e $tmp/state/pin && $("$here/bin/omaobs" current) == fixture ]] && pass "follow unpins and catches up" || bad "follow unpins and catches up"
+"$here/bin/omaobs" set second --quiet
+rm -r "$tmp/.config/omarchy/themes/second"
+"$here/bin/omaobs" sync --quiet
+[[ ! -e $tmp/state/pin && $("$here/bin/omaobs" current) == fixture ]] && pass "a removed pinned theme falls back to the desktop" || bad "a removed pinned theme falls back to the desktop"
+"$here/bin/omaobs" set second --quiet 2>/dev/null || true
+[[ ! -e $tmp/state/pin ]] && pass "a failed set does not pin" || bad "a failed set does not pin"
+
 if (( fail )); then
   echo "omaobs check: FAILED"
   exit 1
