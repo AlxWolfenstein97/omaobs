@@ -770,7 +770,7 @@ MOCKUP_SIZE = (1536, 864)
 SAFE_X = 120
 SAFE_Y = 48
 # Bump when render_mockup chrome changes so cached tiles re-draw.
-MOCKUP_LAYOUT_VERSION = "5"
+MOCKUP_LAYOUT_VERSION = "6"
 
 _WALLPAPER_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
 # OBS draws the selected source's frame in its own fixed red; themes don't
@@ -849,8 +849,9 @@ def render_mockup(
     f_body = _ui_font(19)
     f_btn = _ui_font(19, medium=True)
 
-    # The expanded picker tile trims about 76 px a side; stay inside it.
-    x0, y0, x1, y1 = 92, 24, w - 92, h - 24
+    # The expanded picker card is slanted and cropped: anything left of
+    # x≈121 or right of x≈1415 is cut at one corner.
+    x0, y0, x1, y1 = 120, 24, w - 120, h - 24
     draw.rectangle((x0, y0, x1, y1), fill=rgb("grey7"))
 
     # Menu bar
