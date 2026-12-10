@@ -160,6 +160,25 @@ rm -r "$tmp/.config/omarchy/themes/second"
 "$here/bin/omaobs" set second --quiet 2>/dev/null || true
 [[ ! -e $tmp/state/pin ]] && pass "a failed set does not pin" || bad "a failed set does not pin"
 
+# Your scenes: the Scenes and Sources docks read the current collection.
+scenes_out=$(python3 - "$here/lib" <<'PY'
+import sys, json, tempfile, pathlib
+sys.path.insert(0, sys.argv[1])
+import omaobs as o
+d = pathlib.Path(tempfile.mkdtemp())
+(d / "basic" / "scenes").mkdir(parents=True)
+(d / "user.ini").write_text("[Basic]\nSceneCollectionFile=Show\n")
+(d / "basic" / "scenes" / "Show.json").write_text(json.dumps({
+    "current_scene": "Two", "scene_order": [{"name": "One"}, {"name": "Two"}],
+    "sources": [{"id": "scene", "name": "Two", "settings": {"items": [
+        {"name": "Bottom"}, {"name": "Top", "selected": True}]}}]}))
+r = o.read_obs_scenes(d)
+print(r == {"scenes": ["One", "Two"], "current": 1, "sources": ["Top", "Bottom"], "selected": 0})
+print(o.read_obs_scenes(d / "missing") == o.SAMPLE_SCENES)
+PY
+)
+[[ $scenes_out == $'True\nTrue' ]] && pass "reads your OBS scenes" || bad "reads your OBS scenes"
+
 # Hook ownership: a foreign file named `omaobs` must never be replaced or removed
 # as if it were ours.
 [[ $(grep -c 'omaobs:managed-hook' "$here/omarchy/theme-set-hook") -eq 1 ]] \

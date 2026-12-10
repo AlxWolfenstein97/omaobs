@@ -42,7 +42,10 @@ theme. After that, theme switches show up in OBS straight away.
   again, or run `omaobs follow`, to follow it once more.
 
 Each picture shows OBS in the middle of a stream, in that theme's colors, with
-the theme's own wallpaper as the captured screen:
+the theme's own wallpaper as the captured screen. The Scenes and Sources lists
+are your own: the scenes of the collection OBS last had open, with the current
+one selected, and that scene's sources. With no collection yet, you see a
+sample. The pictures below use the sample:
 
 | Real OBS on Hackerman | The picker's picture for Hackerman |
 | --- | --- |
@@ -125,15 +128,24 @@ screenshots. Instead, one bare OBS window on Hackerman
 [OMCP](https://github.com/btsouth/omarchy-omcp) and grim) fixed the layout:
 Scenes and Sources on the left, the preview in the middle, the mixer,
 transitions and controls along the bottom. Pillow redraws that layout for
-every theme from its `colors.toml`, as OBS looks mid-stream: a few scenes and
+every theme from its `colors.toml`, as OBS looks mid-stream: your scenes and
 sources, two audio channels with live meters, and the theme's first wallpaper
 as the display capture, with OBS's red selection frame. The window sits on
 the same wallpaper, framed by Hyprland's 2 px border in the theme's
 active-border color, as in Omarchy 4.6.1's own theme previews. The picker's
 narrow side stripes land on the capture and the meters.
 
-Pictures render in parallel and skip themes whose `colors.toml` and wallpaper
-haven't changed: reopening with nothing changed takes about 60 ms. Stock
+The scene names come from `read_obs_scenes`: `SceneCollectionFile` in
+`~/.config/obs-studio/user.ini` names the collection under `basic/scenes/`.
+Its `scene_order` gives the scenes and `current_scene` the selected one; the
+current scene's items, reversed (OBS stores them bottom first), give the
+sources, with the one marked selected highlighted. Long names are shortened
+and a full list ends in "+N more". Only names are read. The repo's pictures
+are drawn with `OMAOBS_SAMPLE_SCENES=1`, so a published picture never shows
+anyone's own scenes.
+
+Pictures render in parallel and skip themes whose `colors.toml`, wallpaper
+and scene lists haven't changed: reopening with nothing changed takes about 60 ms. Stock
 themes made for other hardware are left out, as in `omarchy theme list`.
 
 ### Setup, consent and removal

@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import colorsys
 import configparser
+import hashlib
+import json
 import os
 import re
 import subprocess
@@ -773,7 +775,7 @@ MOCKUP_SIZE = (1536, 864)
 SAFE_X = 120
 SAFE_Y = 48
 # Bump when render_mockup chrome changes so cached tiles re-draw.
-MOCKUP_LAYOUT_VERSION = "7"
+MOCKUP_LAYOUT_VERSION = "8"
 
 _WALLPAPER_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
 # OBS draws the selected source's frame in its own fixed red; themes don't
@@ -800,7 +802,56 @@ def _preview_fingerprint(slug: str) -> str:
     return (
         f"layout:{MOCKUP_LAYOUT_VERSION}|colors:{_input_token(colors)}"
         f"|wall:{wall.name if wall else ''}:{_input_token(wall) if wall else ''}"
+        f"|scenes:{hashlib.sha256(json.dumps(read_obs_scenes()).encode()).hexdigest()[:16]}"
     )
+
+
+# ---------------------------------------------------------------- your scenes
+# The Scenes and Sources docks show your current scene collection: its scenes
+# in order, the current one selected, and that scene's sources, top first.
+# Repo pictures use the sample (OMAOBS_SAMPLE_SCENES=1), so nobody's own scene
+# names end up published.
+SAMPLE_SCENES = {
+    "scenes": ["Desktop", "Game", "Be right back"], "current": 0,
+    "sources": ["Display Capture", "Webcam", "Overlay"], "selected": 0,
+}
+
+
+def read_obs_scenes(config: Path | None = None) -> dict[str, Any]:
+    if os.environ.get("OMAOBS_SAMPLE_SCENES") == "1":
+        return SAMPLE_SCENES
+    base = config or Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "obs-studio"
+    name = "Untitled.json"
+    try:
+        for line in (base / "user.ini").read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("SceneCollectionFile="):
+                name = line.split("=", 1)[1].strip() or name
+                if not name.endswith(".json"):
+                    name += ".json"
+                break
+    except OSError:
+        pass
+    try:
+        data = json.loads((base / "basic" / "scenes" / Path(name).name).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return SAMPLE_SCENES
+    scene_sources = {
+        src.get("name"): src for src in data.get("sources", [])
+        if isinstance(src, dict) and src.get("id") == "scene"
+    }
+    order = [x.get("name") for x in data.get("scene_order", []) if isinstance(x, dict)]
+    scenes = [n for n in order if isinstance(n, str) and n] or [n for n in scene_sources if n]
+    if not scenes:
+        return SAMPLE_SCENES
+    current_name = data.get("current_scene")
+    current = scenes.index(current_name) if current_name in scenes else 0
+    items = (scene_sources.get(scenes[current], {}).get("settings") or {}).get("items") or []
+    items = [i for i in reversed(items) if isinstance(i, dict) and i.get("name")]
+    selected = next((n for n, i in enumerate(items) if i.get("selected")), -1)
+    return {
+        "scenes": scenes, "current": current,
+        "sources": [str(i["name"]) for i in items], "selected": selected,
+    }
 
 
 @lru_cache(maxsize=None)
@@ -885,7 +936,16 @@ def render_mockup(
 
     def rows(box: tuple[int, int, int, int], items: list[str], selected: int) -> None:
         y = box[1] + 44
+        fit = max(1, (box[3] - y) // 38)
+        if len(items) > fit:
+            items = items[: fit - 1] + [f"+{len(items) - fit + 1} more"]
+            selected = selected if selected < fit - 1 else -1
         for index, label in enumerate(items):
+            room = box[2] - box[0] - 40
+            if draw.textlength(label, font=f_body) > room:
+                while label and draw.textlength(label + "…", font=f_body) > room:
+                    label = label[:-1]
+                label += "…"
             row = (box[0] + 8, y, box[2] - 8, y + 34)
             if index == selected:
                 draw.rectangle(row, fill=rgb("selected_bg"))
@@ -898,10 +958,11 @@ def render_mockup(
     mid_y = body_top + (body_bottom - body_top) // 2
     scenes = (x0 + 6, body_top + 4, x0 + 6 + left_w, mid_y - 3)
     sources = (x0 + 6, mid_y + 3, x0 + 6 + left_w, body_bottom - 4)
+    yours = read_obs_scenes()
     dock(scenes, "Scenes")
-    rows(scenes, ["Desktop", "Game", "Be right back"], 0)
+    rows(scenes, list(yours["scenes"]), yours["current"])
     dock(sources, "Sources")
-    rows(sources, ["Display Capture", "Webcam", "Overlay"], 0)
+    rows(sources, list(yours["sources"]), yours["selected"])
 
     # Preview: a 16:9 canvas centered in what's left, holding the wallpaper.
     area = (scenes[2] + 8, body_top + 4, x1 - 6, body_bottom - 4)
