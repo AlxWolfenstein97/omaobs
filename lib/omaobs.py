@@ -21,6 +21,9 @@ from typing import Any
 
 import omakit
 from omakit import (
+    active_border_colors,
+    paint_wallpaper,
+    window_border,
     atomic_write,
     darken,
     ensure_extender_parent,
@@ -770,7 +773,7 @@ MOCKUP_SIZE = (1536, 864)
 SAFE_X = 120
 SAFE_Y = 48
 # Bump when render_mockup chrome changes so cached tiles re-draw.
-MOCKUP_LAYOUT_VERSION = "6"
+MOCKUP_LAYOUT_VERSION = "7"
 
 _WALLPAPER_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
 # OBS draws the selected source's frame in its own fixed red; themes don't
@@ -830,6 +833,7 @@ def render_mockup(
     dest: Path,
     size: tuple[int, int] = MOCKUP_SIZE,
     wallpaper: Path | None = None,
+    border: list[tuple[int, int, int]] | None = None,
 ) -> Path:
     """OBS Studio mid-stream, wearing the theme through OmaOBS.
 
@@ -842,6 +846,9 @@ def render_mockup(
     w, h = size
     rgb = lambda key: hex_to_rgb(palette[key])  # noqa: E731
     img = Image.new("RGB", size, rgb("gray8"))
+    # On the theme's own desktop, like Omarchy's theme previews: wallpaper
+    # behind, the window framed by the theme's active border.
+    paint_wallpaper(img, wallpaper, rgb("gray8"))
     draw = ImageDraw.Draw(img)
 
     f_menu = _ui_font(17)
@@ -853,6 +860,7 @@ def render_mockup(
     # x≈121 or right of x≈1415 is cut at one corner.
     x0, y0, x1, y1 = 120, 24, w - 120, h - 24
     draw.rectangle((x0, y0, x1, y1), fill=rgb("grey7"))
+    window_border(img, (x0, y0, x1, y1), border or [rgb("accent")])
 
     # Menu bar
     menu_h = 34
@@ -1007,7 +1015,11 @@ def generate_preview(slug: str, *, force: bool = False) -> Path:
     if not force and _preview_fresh(dest, fp):
         return dest
     palette = palette_from_theme(slug)
-    render_mockup(palette, dest, wallpaper=_first_wallpaper(slug))
+    render_mockup(
+        palette, dest,
+        wallpaper=_first_wallpaper(slug),
+        border=active_border_colors(theme_dir(slug)),
+    )
     _write_preview_meta(dest, fp)
     return dest
 
