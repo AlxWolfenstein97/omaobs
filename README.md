@@ -27,7 +27,7 @@ marketplace notes live in [Chroma](https://github.com/AlxWolfenstein97/chroma).
 | Zero extra assets | No per-theme OBS screenshots in themes. Colors come from `colors.toml` alone. |
 | Extreme compatibility | Stock + user + foreign themes all appear in the picker automatically. |
 | True Theme Vibe | Dock layout tracked from a live OmaOBS window; recolored per theme. **Not** grim’ing OBS twenty times. |
-| Carousel-safe | Mockups are 1536×864 with ~8% side inset so the 768×475 tile crop does not shave the chrome. |
+| Carousel-safe | Mockups are 1536×864, with the window inside the part the expanded tile keeps. The preview fills the middle, so the picker's side stripes show each theme's wallpaper and colors. |
 | Snappy pickers | Mockups warm in parallel across CPU cores and **skip tiles whose `colors.toml` (and layout version) haven’t changed**. Reopening with nothing changed takes about 60 ms, against about 10 ms for Omarchy’s own theme picker; both stay under the tenth of a second where a wait starts to show. |
 
 The applied `Omarchy.ovt` *is* real Yami. Only the picker art is drawn — same
@@ -49,9 +49,9 @@ the hook keeps pace after that). Same idea as OmaCursor / OmaBoot / OmaVT.
 - **Live theme discovery** — every Omarchy theme with a `colors.toml` under
   `~/.config/omarchy/themes` or `$OMARCHY_PATH/themes`. Stock themes built for
   other hardware are hidden, matching `omarchy theme list`.
-- **Mockups** — current OBS dock chrome (empty Scenes + Sources, black
-  preview, empty mixer, Fade transitions, control stack) colored from that
-  theme’s palette.
+- **Mockups** — OBS mid-stream in that theme's colors: scenes and sources
+  with the accent selection, a display capture of the theme's own first
+  wallpaper, live audio meters, and the control stack.
 - **OBS format** — a Yami variant at
   `~/.config/obs-studio/themes/Omarchy.ovt`.
 - **Apply** — sets `Appearance.Theme` + `AutoReload=true` in `user.ini`, so a
@@ -69,12 +69,16 @@ from every `colors.toml`.
 
 **How it was done**
 
-1. Apply OmaOBS on official **Hackerman**, then open OBS on a blank scene
-   collection with no sources and no audio devices — the window stays bare.
-2. Capture the window (OMCP + grim) — empty Scenes/Sources left, black preview,
-   empty Audio Mixer + Scene Transitions + Controls along the bottom.
-3. Trace that chrome in `lib/omaobs.py`, carousel-safe (SAFE_X=120), then
-   recolor from each theme’s Yami gray/primary roles.
+1. Apply OmaOBS on official **Hackerman** and capture a bare OBS window
+   (OMCP + grim) to lock the dock layout: Scenes and Sources on the left,
+   the preview in the middle, Audio Mixer, Scene Transitions and Controls
+   along the bottom.
+2. Trace that layout in `lib/omaobs.py`, then fill it the way OBS looks in
+   use: a few scenes and sources, two audio channels with meters in the
+   theme's meter colors, and a display capture in the preview.
+3. The display capture is the theme's own first wallpaper, so each picture
+   shows that theme, and the picker's narrow side stripes land on it.
+   OBS's red selection frame stays red, as in OBS itself.
 
 **Color parity.** The window/content/preview roles follow Omarchy’s palette
 (`dark_background` chrome, `background` content, `darker_background` preview),

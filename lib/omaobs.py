@@ -770,155 +770,223 @@ MOCKUP_SIZE = (1536, 864)
 SAFE_X = 120
 SAFE_Y = 48
 # Bump when render_mockup chrome changes so cached tiles re-draw.
-MOCKUP_LAYOUT_VERSION = "3"
+MOCKUP_LAYOUT_VERSION = "4"
+
+_WALLPAPER_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
+# OBS draws the selected source's frame in its own fixed red; themes don't
+# change it, so the mockup doesn't either.
+_OBS_SELECTION_RED = (255, 48, 48)
+
+
+def _first_wallpaper(slug: str) -> Path | None:
+    """The theme's first still wallpaper, the one Omarchy shows first."""
+    directory = theme_dir(slug)
+    folder = (directory / "backgrounds") if directory else None
+    if not folder or not folder.is_dir():
+        return None
+    for path in sorted(folder.iterdir()):
+        if path.suffix.lower() in _WALLPAPER_SUFFIXES and path.is_file():
+            return path
+    return None
 
 
 def _preview_fingerprint(slug: str) -> str:
     directory = theme_dir(slug)
     colors = (directory / "colors.toml") if directory else None
-    return f"layout:{MOCKUP_LAYOUT_VERSION}|colors:{_input_token(colors)}"
+    wall = _first_wallpaper(slug)
+    return (
+        f"layout:{MOCKUP_LAYOUT_VERSION}|colors:{_input_token(colors)}"
+        f"|wall:{wall.name if wall else ''}:{_input_token(wall) if wall else ''}"
+    )
 
 
-def render_mockup(palette: dict[str, Any], dest: Path, size: tuple[int, int] = MOCKUP_SIZE) -> Path:
-    """OBS Studio chrome from a real Hackerman/OmaOBS window capture.
+@lru_cache(maxsize=None)
+def _ui_font(size: int, medium: bool = False) -> ImageFont.ImageFont:
+    names = ["NotoSans-Medium.ttf", "NotoSans-Regular.ttf"] if medium else ["NotoSans-Regular.ttf"]
+    for name in names:
+        path = Path("/usr/share/fonts/noto") / name
+        if path.is_file():
+            try:
+                return ImageFont.truetype(str(path), size=size)
+            except OSError:
+                pass
+    return try_font(size)
 
-    Dock layout matches current OBS (Scenes+Sources left, preview center,
-    mixer + transitions + controls along the bottom). Colors from
-    colors.toml via the Yami gray/primary roles. Not a live grim per theme —
-    Limine/TTY-style True Theme Vibe. Content stays inside SAFE_X.
+
+def _cover(image: Image.Image, box_w: int, box_h: int) -> Image.Image:
+    image = image.convert("RGB")
+    scale = max(box_w / image.width, box_h / image.height)
+    resized = image.resize(
+        (max(1, int(image.width * scale + 0.5)), max(1, int(image.height * scale + 0.5))),
+        Image.Resampling.LANCZOS,
+    )
+    left = (resized.width - box_w) // 2
+    top = (resized.height - box_h) // 2
+    return resized.crop((left, top, left + box_w, top + box_h))
+
+
+def render_mockup(
+    palette: dict[str, Any],
+    dest: Path,
+    size: tuple[int, int] = MOCKUP_SIZE,
+    wallpaper: Path | None = None,
+) -> Path:
+    """OBS Studio mid-stream, wearing the theme through OmaOBS.
+
+    Dock layout follows current OBS: Scenes and Sources on the left, the
+    preview in the middle, mixer, transitions and controls along the bottom.
+    The preview holds a display capture of the theme's own first wallpaper,
+    so the picker's side stripes show the theme itself. Every UI color comes
+    from the same roles the generated .ovt theme uses. Not a live capture.
     """
     w, h = size
-    img = Image.new("RGB", size, hex_to_rgb(palette["gray8"]))
+    rgb = lambda key: hex_to_rgb(palette[key])  # noqa: E731
+    img = Image.new("RGB", size, rgb("gray8"))
     draw = ImageDraw.Draw(img)
 
-    font_sm = try_font(16)
-    font_md = try_font(20)
-    font_btn = try_font(18)
+    f_menu = _ui_font(19)
+    f_head = _ui_font(21, medium=True)
+    f_body = _ui_font(19)
+    f_btn = _ui_font(19, medium=True)
 
-    # Outer window — flat, no fake rounded OS chrome (OBS is a normal client).
-    win = (SAFE_X, SAFE_Y, w - SAFE_X, h - SAFE_Y)
-    draw.rectangle(win, fill=hex_to_rgb(palette["grey7"]))
+    # The expanded picker tile trims about 76 px a side; stay inside it.
+    x0, y0, x1, y1 = 92, 24, w - 92, h - 24
+    draw.rectangle((x0, y0, x1, y1), fill=rgb("grey7"))
 
-    x0, y0, x1, y1 = win
     # Menu bar
-    menu_h = 28
-    draw.rectangle((x0, y0, x1, y0 + menu_h), fill=hex_to_rgb(palette["grey7"]))
-    menu = "File   Edit   View   Docks   Profile   Scene Collection   Tools   Help"
-    draw.text((x0 + 12, y0 + 6), menu, font=font_sm, fill=hex_to_rgb(palette["text"]))
+    menu_h = 34
+    draw.text(
+        (x0 + 14, y0 + 6),
+        "File    Edit    View    Docks    Profile    Scene Collection    Tools    Help",
+        font=f_menu,
+        fill=rgb("text"),
+    )
 
+    status_h = 32
+    dock_h = 236
     body_top = y0 + menu_h
-    status_h = 26
-    bottom_h = 200  # mixer + transitions + controls row
-    body_bottom = y1 - status_h - bottom_h
+    body_bottom = y1 - status_h - dock_h
+    left_w = 300
 
-    left_w = 220
-    # Left column: Scenes (top) + Sources (bottom)
-    mid_y = body_top + int((body_bottom - body_top) * 0.42)
-    scenes = (x0 + 4, body_top + 4, x0 + 4 + left_w, mid_y - 2)
-    sources = (x0 + 4, mid_y + 2, x0 + 4 + left_w, body_bottom - 4)
-    preview = (scenes[2] + 6, body_top + 4, x1 - 4, body_bottom - 4)
+    def dock(box: tuple[int, int, int, int], title: str) -> None:
+        draw.rectangle(box, fill=rgb("grey6"))
+        draw.text((box[0] + 12, box[1] + 8), title, font=f_head, fill=rgb("text"))
 
-    draw.rectangle(scenes, fill=hex_to_rgb(palette["grey6"]))
-    draw.rectangle(sources, fill=hex_to_rgb(palette["grey6"]))
-    draw.rectangle(preview, fill=hex_to_rgb(palette["gray8"]))
+    def rows(box: tuple[int, int, int, int], items: list[str], selected: int) -> None:
+        y = box[1] + 44
+        for index, label in enumerate(items):
+            row = (box[0] + 8, y, box[2] - 8, y + 34)
+            if index == selected:
+                draw.rectangle(row, fill=rgb("selected_bg"))
+                ink = rgb("on_selected")
+            else:
+                ink = rgb("text")
+            draw.text((row[0] + 12, y + 5), label, font=f_body, fill=ink)
+            y += 38
 
-    # Scenes header + selected row (accent fill like real OBS)
-    draw.text((scenes[0] + 10, scenes[1] + 8), "Scenes", font=font_md, fill=hex_to_rgb(palette["text"]))
-    sel = (scenes[0] + 6, scenes[1] + 36, scenes[2] - 6, scenes[1] + 64)
-    draw.rectangle(sel, fill=hex_to_rgb(palette["selected_bg"]))
-    draw.text((sel[0] + 10, sel[1] + 6), "Scene", font=font_sm, fill=hex_to_rgb(palette["on_selected"]))
+    mid_y = body_top + (body_bottom - body_top) // 2
+    scenes = (x0 + 6, body_top + 4, x0 + 6 + left_w, mid_y - 3)
+    sources = (x0 + 6, mid_y + 3, x0 + 6 + left_w, body_bottom - 4)
+    dock(scenes, "Scenes")
+    rows(scenes, ["Desktop", "Game", "Be right back"], 0)
+    dock(sources, "Sources")
+    rows(sources, ["Display Capture", "Webcam", "Overlay"], 0)
 
-    # Sources — bare window, matching the clean reference capture.
-    draw.text((sources[0] + 10, sources[1] + 8), "Sources", font=font_md, fill=hex_to_rgb(palette["text"]))
-    draw.text(
-        (sources[0] + 14, sources[1] + 42),
-        "No source selected",
-        font=font_sm,
-        fill=hex_to_rgb(palette["text_muted"]),
-    )
-    draw.text(
-        (sources[0] + 14, sources[1] + 68),
-        "No sources yet.",
-        font=font_sm,
-        fill=hex_to_rgb(palette["text_muted"]),
-    )
+    # Preview: a 16:9 canvas centered in what's left, holding the wallpaper.
+    area = (scenes[2] + 8, body_top + 4, x1 - 6, body_bottom - 4)
+    draw.rectangle(area, fill=rgb("darker_background"))
+    avail_w, avail_h = area[2] - area[0] - 24, area[3] - area[1] - 24
+    canvas_w = min(avail_w, int(avail_h * 16 / 9))
+    canvas_h = int(canvas_w * 9 / 16)
+    cx0 = area[0] + (area[2] - area[0] - canvas_w) // 2
+    cy0 = area[1] + (area[3] - area[1] - canvas_h) // 2
+    picture = None
+    if wallpaper is not None:
+        try:
+            with Image.open(wallpaper) as source:
+                source.draft("RGB", (canvas_w * 2, canvas_h * 2))
+                picture = _cover(source, canvas_w, canvas_h)
+        except (OSError, ValueError):
+            picture = None
+    if picture is None:
+        draw.rectangle((cx0, cy0, cx0 + canvas_w, cy0 + canvas_h), fill=rgb("background"))
+    else:
+        img.paste(picture, (cx0, cy0))
+    # Selected source frame with its corner and edge handles.
+    red = _OBS_SELECTION_RED
+    draw.rectangle((cx0, cy0, cx0 + canvas_w - 1, cy0 + canvas_h - 1), outline=red, width=2)
+    for hx in (cx0, cx0 + canvas_w // 2, cx0 + canvas_w - 1):
+        for hy in (cy0, cy0 + canvas_h // 2, cy0 + canvas_h - 1):
+            if hx == cx0 + canvas_w // 2 and hy == cy0 + canvas_h // 2:
+                continue
+            draw.rectangle((hx - 5, hy - 5, hx + 5, hy + 5), fill=red)
 
-    # Preview canvas — empty black (no display capture)
-    pad = 10
-    canvas = (preview[0] + pad, preview[1] + pad, preview[2] - pad, preview[3] - 52)
-    draw.rectangle(canvas, fill=hex_to_rgb(palette["darker_background"]))
-    draw.text(
-        (canvas[0] + 12, canvas[3] + 8),
-        "33%    Scale to Window          No source selected",
-        font=font_sm,
-        fill=hex_to_rgb(palette["text_muted"]),
-    )
+    # Bottom docks
+    dock_top = body_bottom + 4
+    dock_bottom = y1 - status_h - 4
+    span = x1 - x0 - 12
+    mixer = (x0 + 6, dock_top, x0 + 6 + int(span * 0.52), dock_bottom)
+    transitions = (mixer[2] + 6, dock_top, mixer[2] + 6 + int(span * 0.18), dock_bottom)
+    controls = (transitions[2] + 6, dock_top, x1 - 6, dock_bottom)
+    dock(mixer, "Audio Mixer")
+    dock(transitions, "Scene Transitions")
+    dock(controls, "Controls")
 
-    # Bottom docks: Audio Mixer | Transitions | Controls
-    dock_top = body_bottom
-    mixer_w = int((x1 - x0 - 12) * 0.50)
-    trans_w = int((x1 - x0 - 12) * 0.18)
-    mixer = (x0 + 4, dock_top + 4, x0 + 4 + mixer_w, y1 - status_h - 4)
-    transitions = (mixer[2] + 4, dock_top + 4, mixer[2] + 4 + trans_w, y1 - status_h - 4)
-    controls = (transitions[2] + 4, dock_top + 4, x1 - 4, y1 - status_h - 4)
+    meter = palette["meter"]
+    track_w = mixer[2] - mixer[0] - 40
+    for index, (label, db, level) in enumerate(
+        (("Desktop Audio", "-9.4 dB", 0.74), ("Mic/Aux", "-21.0 dB", 0.46))
+    ):
+        top = mixer[1] + 48 + index * 84
+        draw.text((mixer[0] + 20, top), label, font=f_body, fill=rgb("text"))
+        lw = draw.textlength(db, font=f_body)
+        draw.text((mixer[2] - 20 - lw, top), db, font=f_body, fill=rgb("text_muted"))
+        bar_y = top + 34
+        left = mixer[0] + 20
+        # Track in the meter's background colors, the live level over it.
+        for start, end, role in ((0.0, 0.6, "nominal"), (0.6, 0.85, "warning"), (0.85, 1.0, "error")):
+            seg = (left + int(track_w * start), bar_y, left + int(track_w * end) - 2, bar_y + 14)
+            draw.rectangle(seg, fill=hex_to_rgb(meter[role]))
+            lit_end = min(end, level)
+            if lit_end > start:
+                draw.rectangle(
+                    (seg[0], bar_y, left + int(track_w * lit_end) - 2, bar_y + 14),
+                    fill=hex_to_rgb(meter["peak_" + role]),
+                )
+        draw.line((left, bar_y + 22, left + track_w, bar_y + 22), fill=rgb("grey4"), width=4)
+        knob = left + int(track_w * (0.82 if index == 0 else 0.64))
+        draw.ellipse((knob - 9, bar_y + 13, knob + 9, bar_y + 31), fill=rgb("primary"))
 
-    draw.rectangle(mixer, fill=hex_to_rgb(palette["grey6"]))
-    draw.rectangle(transitions, fill=hex_to_rgb(palette["grey6"]))
-    draw.rectangle(controls, fill=hex_to_rgb(palette["grey6"]))
-
-    draw.text((mixer[0] + 10, mixer[1] + 8), "Audio Mixer", font=font_md, fill=hex_to_rgb(palette["text"]))
-    # No audio devices/sources — the bare OBS window the reference was shot from.
-    draw.text(
-        (mixer[0] + 14, mixer[1] + 42),
-        "0 hidden",
-        font=font_sm,
-        fill=hex_to_rgb(palette["text_muted"]),
-    )
-    draw.text(
-        (mixer[0] + 14, mixer[1] + 70),
-        "No audio sources",
-        font=font_sm,
-        fill=hex_to_rgb(palette["text_muted"]),
-    )
-
-    draw.text((transitions[0] + 10, transitions[1] + 8), "Scene Transitions", font=font_sm, fill=hex_to_rgb(palette["text"]))
     draw_round_rect(
         draw,
-        (transitions[0] + 10, transitions[1] + 36, transitions[2] - 10, transitions[1] + 64),
+        (transitions[0] + 12, transitions[1] + 48, transitions[2] - 12, transitions[1] + 84),
         palette["grey5"],
-        radius=4,
+        radius=5,
     )
-    draw.text((transitions[0] + 18, transitions[1] + 42), "Fade", font=font_sm, fill=hex_to_rgb(palette["text"]))
-    draw.text((transitions[0] + 10, transitions[1] + 78), "300 ms", font=font_sm, fill=hex_to_rgb(palette["text_muted"]))
+    draw.text((transitions[0] + 24, transitions[1] + 54), "Fade", font=f_body, fill=rgb("text"))
+    draw.text((transitions[0] + 12, transitions[1] + 98), "Duration  300 ms", font=f_body, fill=rgb("text_muted"))
 
-    # Controls — stacked like real OBS (Streaming often red-tinted in Yami)
-    btns = [
-        ("Start Streaming", palette["button_bg_red"], palette["on_red"]),
+    buttons = [
+        ("Stop Streaming", palette["button_bg_red"], palette["on_red"]),
         ("Start Recording", palette["grey5"], palette["text"]),
         ("Studio Mode", palette["grey5"], palette["text"]),
         ("Settings", palette["grey5"], palette["text"]),
     ]
-    by = controls[1] + 10
-    for label, fill, ink in btns:
-        box = (controls[0] + 10, by, controls[2] - 10, by + 34)
+    by = controls[1] + 44
+    for label, fill, ink in buttons:
+        box = (controls[0] + 12, by, controls[2] - 12, by + 36)
         draw_round_rect(draw, box, fill, radius=6)
-        tw = draw.textlength(label, font=font_btn)
-        draw.text(
-            (int((box[0] + box[2] - tw) / 2), by + 8),
-            label,
-            font=font_btn,
-            fill=hex_to_rgb(ink),
-        )
-        by += 42
+        tw = draw.textlength(label, font=f_btn)
+        draw.text((int((box[0] + box[2] - tw) / 2), by + 6), label, font=f_btn, fill=hex_to_rgb(ink))
+        by += 44
 
     # Status bar
-    draw.rectangle((x0, y1 - status_h, x1, y1), fill=hex_to_rgb(palette["grey7"]))
-    draw.text(
-        (x0 + 12, y1 - status_h + 5),
-        "CPU 0.4%    60.00 fps",
-        font=font_sm,
-        fill=hex_to_rgb(palette["text_muted"]),
-    )
+    sy = y1 - status_h
+    draw.rectangle((x0, sy, x1, y1), fill=rgb("grey7"))
+    dot = (x1 - 560, sy + 11, x1 - 550, sy + 21)
+    draw.ellipse(dot, fill=rgb("red"))
+    draw.text((x1 - 540, sy + 4), "LIVE 00:42:17     REC 00:00:00     CPU 2.1%     60.00 / 60.00 FPS",
+              font=f_body, fill=rgb("text_muted"))
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     img.save(dest, format="PNG", compress_level=3)
@@ -935,7 +1003,7 @@ def generate_preview(slug: str, *, force: bool = False) -> Path:
     if not force and _preview_fresh(dest, fp):
         return dest
     palette = palette_from_theme(slug)
-    render_mockup(palette, dest)
+    render_mockup(palette, dest, wallpaper=_first_wallpaper(slug))
     _write_preview_meta(dest, fp)
     return dest
 
