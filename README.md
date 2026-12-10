@@ -15,8 +15,7 @@ with:
 omarchy pkg add obs-studio
 ```
 
-Then add OmaOBS. It's on the [Omarchy plugin marketplace](https://plugins.omarchy.org/plugin.html?id=io.github.alxwolfenstein97.omaobs)
-as a manual setup. Paste this into a terminal:
+Then add OmaOBS by pasting this into a terminal:
 
 ```bash
 omarchy plugin add https://github.com/AlxWolfenstein97/omaobs.git --enable
