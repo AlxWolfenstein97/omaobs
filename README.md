@@ -8,7 +8,7 @@ mockup previews in the Appearance menu, then a real Yami variant OBS can load.**
 Stock Omarchy paints Hyprland, the terminal, and your GTK apps. OBS keeps its
 own skin. Your desktop wears Hackerman neon; the encoder wears default gray.
 
-OmaOBS closes that gap the same way Appearance → Unlock works for Plymouth: a
+OmaOBS closes that gap the way Appearance → Theme works: a
 labelled image picker, one mockup per installed theme, and an apply step that
 writes what OBS understands. Pick once, or let `omarchy theme set` keep OBS in
 lockstep forever after.
@@ -44,8 +44,8 @@ the hook keeps pace after that). Same idea as OmaCursor / OmaBoot / OmaVT.
 
 ## What you get
 
-- **Appearance → Extenders → OBS** in the Omarchy menu — same carousel picker as Unlock /
-  Theme / Background.
+- **Appearance → Extenders → OBS** in the Omarchy menu — the same image
+  picker Omarchy uses for Theme and Background.
 - **Live theme discovery** — every Omarchy theme with a `colors.toml` under
   `~/.config/omarchy/themes` or `$OMARCHY_PATH/themes`. Stock themes built for
   other hardware are hidden, matching `omarchy theme list`.
@@ -138,7 +138,7 @@ Same for the small helpers: `./tools/install-style-menu.sh --yes` /
 **Full wipe (this plugin)** — same ease as `install.sh --yes`
 (full teardown + `plugin remove`; ledger-only `pkg drop` — only packages this install
 recorded pulling; pre-existing deps stay; drop may fail and the package stays if something
-else still needs it — e.g. you installed Goverlay after we pulled Pillow — that’s fine):
+else still needs it — that’s fine):
 
 ```sh
 ~/.config/omarchy/plugins/io.github.alxwolfenstein97.omaobs/uninstall.sh --yes
@@ -233,7 +233,7 @@ omaobs current
 |--------|----------------|
 | `omarchy plugin disable …` | Shell service stops. **Theme-set hook still runs** — OBS keeps getting `Omarchy.ovt` on every desktop theme flip. |
 | `./uninstall.sh` then disable / remove | Menu, hook, `Omarchy.ovt`, our `Appearance.Theme` key, state/cache gone. Scenes untouched. `Omarchy.ovt` is removed only when it carries OmaOBS's generated id — a hand-written file at that path survives. Quiet Service only restores what was already armed — after wipe that’s nothing until a loud install. Optional TTY y/N for `pkg drop`. |
-| `omarchy pkg drop python-pillow` | Optional — only if this install recorded pulling it; may fail/stay if something else still requires it (MangoHud / Goverlay etc.). TTY shows `pacman Required By`. Clear/uninstall still work without Pillow. |
+| `omarchy pkg drop python-pillow` | Optional — only if this install recorded pulling it; may fail/stay if something else still requires it. TTY shows `pacman Required By`. Clear/uninstall still work without Pillow. |
 
 Quiet Service install (`--quiet`): restores already-armed wiring only. Deps + menu consent come from interactive `install.sh`, `--yes`, or
 family `arm-all-family.sh`. Menu written only if `// omaobs:start` markers are
@@ -241,7 +241,7 @@ missing; `omarchy.menu refresh` + `shell rescanPlugins` so Appearance → Extend
 without a manual shell restart; also scrubs orphan Extender rows for siblings removed
 without `uninstall.sh`.
 
-**Full wipe** — one shot (`--yes` skips pkg Y/n, ledger-only drops of packages this install recorded pulling (may fail and stay if something else still needs them — e.g. Goverlay after Pillow), and removes the plugin):
+**Full wipe** — one shot (`--yes` skips pkg Y/n, ledger-only drops of packages this install recorded pulling (may fail and stay if something else still needs them), and removes the plugin):
 
 ```sh
 ~/.config/omarchy/plugins/io.github.alxwolfenstein97.omaobs/uninstall.sh --yes
