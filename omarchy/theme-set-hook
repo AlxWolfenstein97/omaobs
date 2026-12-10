@@ -1,4 +1,5 @@
 #!/bin/bash
+# omaobs:managed-hook v1 — OmaOBS owns this file and may replace it.
 # omaobs theme-set hook — keep OBS in step with the desktop theme.
 set -uo pipefail
 

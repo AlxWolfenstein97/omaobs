@@ -88,8 +88,10 @@ longer story of the family.
   `LibreOffice`) under a shared lock, and removes leftover rows of siblings
   whose folder was deleted without their uninstaller.
 - **A theme-set hook** at `~/.config/omarchy/hooks/theme-set.d/omaobs`,
-  which runs `omaobs sync` after every theme change. Install writes it and
-  uninstall deletes it by that name.
+  which runs `omaobs sync` after every theme change. It's marked
+  `# omaobs:managed-hook v1`. A same-named hook from someone else is backed up
+  to `omaobs.pre-omaobs.<timestamp>` before it's replaced, and left alone on
+  uninstall.
 - **Picker pictures** in `~/.cache/omarchy/omaobs/previews/`.
 
 OBS's other themes (Yami, Acri, Rachni and the rest) are never touched.

@@ -70,7 +70,16 @@ mkdir -p "$hooks" "$state" "$HOME/.config/obs-studio/themes"
 # Existing hook/menu from older installs grandfather into armed-*.
 arm_theme_hook=0
 arm_style_menu=0
-[[ -f $hooks/omaobs ]] && arm_theme_hook=1
+# A theme-set hook is ours only when it carries our marker (or the signature of
+# a pre-marker release). Same-named files from other projects are left alone.
+hook_is_ours() {
+  local f="$1"
+  [[ -f $f ]] || return 1
+  grep -qF 'omaobs:managed-hook' "$f" 2>/dev/null && return 0
+  grep -qE 'OMAOBS_PLUGIN_DIR|omaobs-sync' "$f" 2>/dev/null
+}
+
+hook_is_ours "$hooks/omaobs" && arm_theme_hook=1
 menu_file="${menu_file:-$HOME/.config/omarchy/extensions/omarchy-menu.jsonc}"
 [[ -f $menu_file ]] && grep -qF '// omaobs:start' "$menu_file" && arm_style_menu=1
 (( with_theme_hook || arm_all )) && arm_theme_hook=1
@@ -190,10 +199,16 @@ fi
 
 # ------------------------------------------------------------------- theme hook
 if (( arm_theme_hook )); then
+  if [[ -f $hooks/omaobs ]] && ! hook_is_ours "$hooks/omaobs"; then
+    backup="$hooks/omaobs.pre-omaobs.$(date +%Y%m%d%H%M%S)"
+    cp -p "$hooks/omaobs" "$backup"
+    note "backed up foreign hook → $backup"
+  fi
   install -m 755 "$here/omarchy/theme-set-hook" "$hooks/omaobs"
   note "hook: $hooks/omaobs"
 else
-  rm -f "$hooks/omaobs"
+  # Disarmed: drop our old hook, but never delete a file someone else wrote.
+  if hook_is_ours "$hooks/omaobs"; then rm -f "$hooks/omaobs"; fi
   note "theme-set hook skipped — run: $here/tools/install-theme-hook.sh"
 fi
 

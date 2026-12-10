@@ -160,6 +160,13 @@ rm -r "$tmp/.config/omarchy/themes/second"
 "$here/bin/omaobs" set second --quiet 2>/dev/null || true
 [[ ! -e $tmp/state/pin ]] && pass "a failed set does not pin" || bad "a failed set does not pin"
 
+# Hook ownership: a foreign file named `omaobs` must never be replaced or removed
+# as if it were ours.
+[[ $(grep -c 'omaobs:managed-hook' "$here/omarchy/theme-set-hook") -eq 1 ]] \
+  && pass "hook ownership marker" || bad "hook ownership marker missing"
+grep -q 'hook_is_ours' "$here/install.sh" "$here/uninstall.sh" \
+  && pass "hook ownership checks wired" || bad "hook ownership checks missing"
+
 if (( fail )); then
   echo "omaobs check: FAILED"
   exit 1

@@ -21,6 +21,15 @@ menu_lock="$HOME/.local/state/omarchy/style-extenders/menu.lock"
 
 note() { printf 'omaobs: %s\n' "$1"; }
 
+# A theme-set hook is ours only when it carries our marker (or the signature of
+# a pre-marker release). Same-named files from other projects are left alone.
+hook_is_ours() {
+  local f="$1"
+  [[ -f $f ]] || return 1
+  grep -qF 'omaobs:managed-hook' "$f" 2>/dev/null && return 0
+  grep -qE 'OMAOBS_PLUGIN_DIR|omaobs-sync' "$f" 2>/dev/null
+}
+
 try_pkg_drop() {
   # Best-effort: drop packages we may have pulled. If something else still
   # needs them, pacman refuses and we leave them — that is fine.
@@ -90,7 +99,11 @@ mkdir -p "$(dirname "$menu_lock")"
   flock 9
   "$here/bin/omaobs" uninstall-menu || true
 ) 9>"$menu_lock"
-rm -f "$hooks/omaobs"
+if hook_is_ours "$hooks/omaobs"; then
+  rm -f "$hooks/omaobs"
+elif [[ -f "$hooks/omaobs" ]]; then
+  note "keeping $hooks/omaobs (not a OmaOBS hook)"
+fi
 rm -f "$state/armed-theme-hook" "$state/armed-style-menu" "$state/pin"
 note "removed theme-set hook"
 
