@@ -270,7 +270,8 @@ bash ~/.config/omarchy/plugins/io.github.alxwolfenstein97.omaobs/check.sh
   [OmaVT](https://github.com/AlxWolfenstein97/omavt),
   [OmaCursor](https://github.com/AlxWolfenstein97/omacursor),
   [OmaHud](https://github.com/AlxWolfenstein97/omahud),
-  [Chroma](https://github.com/AlxWolfenstein97/chroma).
+  [Chroma](https://github.com/AlxWolfenstein97/chroma),
+  [OmaOffice](https://github.com/AlxWolfenstein97/omaoffice).
 - [Omarchy](https://omarchy.org/) — theme pipeline, Appearance menu image picker, and
   `theme-set` hooks this plugin hooks into.
 
