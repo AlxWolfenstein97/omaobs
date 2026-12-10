@@ -45,11 +45,9 @@ Each picture shows OBS in the middle of a stream, in that theme's colors, with
 the theme's own wallpaper as the captured screen. The Scenes and Sources lists
 are your own: the scenes of the collection OBS last had open, with the current
 one selected, and that scene's sources. With no collection yet, you see a
-sample. The pictures below use the sample:
+sample, like this one for Hackerman:
 
-| Real OBS on Hackerman | The picker's picture for Hackerman |
-| --- | --- |
-| ![Live OBS on Hackerman](reference-obs-hackerman.png) | ![OmaOBS's drawn picture: same layout, colors from colors.toml](preview-mockup.png) |
+![OmaOBS's picture for Hackerman: OBS mid-stream with the sample scenes, colors from colors.toml](preview-mockup.png)
 
 ## Turn it off or remove it
 
@@ -123,9 +121,8 @@ results match theirs to within one step per channel. OBS 33 doesn't know
 ### Pictures
 
 OBS has a real theme format, so theme authors aren't asked for OBS
-screenshots. Instead, one bare OBS window on Hackerman
-([`reference-obs-hackerman.png`](reference-obs-hackerman.png), taken with
-[OMCP](https://github.com/btsouth/omarchy-omcp) and grim) fixed the layout:
+screenshots. Instead, a screenshot of a real OBS window on Hackerman fixed
+the layout:
 Scenes and Sources on the left, the preview in the middle, the mixer,
 transitions and controls along the bottom. Pillow redraws that layout for
 every theme from its `colors.toml`, as OBS looks mid-stream: your scenes and
