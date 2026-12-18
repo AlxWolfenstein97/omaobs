@@ -135,15 +135,6 @@ def shift_lightness(color: str, amount: float) -> str:
     return rgb_to_hex((round(r * 255), round(g * 255), round(b * 255)))
 
 
-def relative_luminance(color: str) -> float:
-    r, g, b = [c / 255.0 for c in hex_to_rgb(color)]
-
-    def channel(c: float) -> float:
-        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-
-    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
-
-
 def luma(color: str) -> float:
     """Chroma-compatible perceived brightness (0–255)."""
     r, g, b = hex_to_rgb(color)
@@ -1269,39 +1260,6 @@ def cmd_switcher(_: argparse.Namespace) -> int:
 
 MENU_START = "  // omaobs:start"
 MENU_END = "  // omaobs:end"
-
-
-def strip_jsonc(content: str) -> str:
-    out: list[str] = []
-    index = 0
-    in_string = False
-    escape = False
-    while index < len(content):
-        character = content[index]
-        if in_string:
-            out.append(character)
-            if escape:
-                escape = False
-            elif character == "\\":
-                escape = True
-            elif character == '"':
-                in_string = False
-            index += 1
-        elif character == '"':
-            in_string = True
-            out.append(character)
-            index += 1
-        elif content.startswith("//", index):
-            index = content.find("\n", index)
-            if index < 0:
-                break
-        elif content.startswith("/*", index):
-            finish = content.find("*/", index + 2)
-            index = len(content) if finish < 0 else finish + 2
-        else:
-            out.append(character)
-            index += 1
-    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
 
 
 def menu_action() -> str:
