@@ -131,6 +131,15 @@ def main():
             if got != want:
                 bad += 1
                 print(f"FAIL {flavor} {role}: the port's {m.group(1)} is {want}, OmaOBS has {got}")
+    # Icons: light themes carry every Light-set rule of the port's Latte file,
+    # dark themes none (they keep Yami's dark-theme icons, like the port).
+    want_rules = set(re.findall(r"url\(theme:Light/[^)]+\)", (here / "catppuccin-latte.ovt").read_text(encoding="utf-8")))
+    for slug, light in (("catppuccin-latte", True), ("catppuccin", False)):
+        got_rules = set(re.findall(r"url\(theme:Light/[^)]+\)", omaobs.render_ovt(omaobs.palette_from_theme(slug))))
+        checked += 1
+        if (got_rules != want_rules) if light else bool(got_rules):
+            bad += 1
+            print(f"FAIL {slug}: Light icon rules {len(got_rules)}, the port's Latte has {len(want_rules)}")
     print(f"catppuccin parity: {checked - bad}/{checked} roles match")
     return 1 if bad else 0
 

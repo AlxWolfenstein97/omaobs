@@ -183,7 +183,7 @@ bash ~/.config/omarchy/plugins/io.github.alxwolfenstein97.omaobs/check.sh
 
 ### Credits
 
-- [Catppuccin's OBS theme](https://github.com/catppuccin/obs): the color map.
+- [Catppuccin's OBS theme](https://github.com/catppuccin/obs): the color map, and the light icon rules in `lib/light-icons.css` (MIT).
 - [OBS Studio](https://obsproject.com/) and its Yami theme.
 - [Omarchy](https://omarchy.org/): the theme pipeline, image picker and
   `theme-set` hooks.

@@ -338,7 +338,7 @@ def render_ovt(palette: dict[str, Any]) -> str:
     dark = "true" if palette["dark"] else "false"
     # Keep a stable OBS id so AutoReload can hot-swap the palette in place.
     display = f"Omarchy · {palette['name']}"
-    return f"""@OBSThemeMeta {{
+    ovt = f"""@OBSThemeMeta {{
     name: '{display}';
     id: '{THEME_ID}';
     extends: 'com.obsproject.Yami';
@@ -626,6 +626,11 @@ VolumeMeter {{
     qproperty-minorTickColor: {css_rgb(palette['meter']['minor_tick'])};
 }}
 """
+    if not palette["dark"]:
+        # OBS's own icons are drawn for dark themes; light ones get its
+        # dark-on-light set, rule for rule as Catppuccin's port does for Latte.
+        ovt += "\n" + (Path(__file__).resolve().parent / "light-icons.css").read_text(encoding="utf-8")
+    return ovt
 
 
 def contextlib_suppress(*exceptions):
