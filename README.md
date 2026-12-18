@@ -191,5 +191,3 @@ bash ~/.config/omarchy/plugins/io.github.alxwolfenstein97.omaobs/check.sh
 ## License
 
 MIT, see [LICENSE](LICENSE).
-
-What was checked in the last audit, and how to check it again: [AUDIT.md](AUDIT.md).
