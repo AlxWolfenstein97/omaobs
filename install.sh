@@ -340,5 +340,12 @@ if command -v omarchy >/dev/null 2>&1; then
   omarchy plugin enable "$plugin_id" >/dev/null 2>&1 || true
 fi
 
-note "done — Appearance > Extenders > OBS Studio, or '$here/bin/omaobs switcher'"
+# The command on your PATH, as the README uses it. A omaobs link that isn't
+# ours is left alone.
+mkdir -p "$HOME/.local/bin"
+if [[ ! -e $HOME/.local/bin/omaobs || $(readlink "$HOME/.local/bin/omaobs") == "$here/bin/omaobs" ]]; then
+  ln -sfn "$here/bin/omaobs" "$HOME/.local/bin/omaobs"
+fi
+
+note "done — Appearance > Extenders > OBS Studio, or 'omaobs switcher'"
 exit 0

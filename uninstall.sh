@@ -12,6 +12,7 @@ for arg in "$@"; do
 done
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[[ $(readlink "$HOME/.local/bin/omaobs" 2>/dev/null) == "$here/bin/omaobs" ]] && rm -f "$HOME/.local/bin/omaobs"
 plugin_id="io.github.alxwolfenstein97.omaobs"
 hooks="$HOME/.config/omarchy/hooks/theme-set.d"
 ovt="$HOME/.config/obs-studio/themes/Omarchy.ovt"

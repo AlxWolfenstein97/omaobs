@@ -78,6 +78,8 @@ longer story of the family.
 
 ### What it writes
 
+- **A link to `omaobs`** in `~/.local/bin`, so the commands below work as
+  written. Uninstall removes it.
 - **An OBS theme**, `~/.config/obs-studio/themes/Omarchy.ovt`: a variant of
   OBS's own Yami theme with its color variables set from `colors.toml`. It
   carries the id `io.github.alxwolfenstein97.omaobs`, and only a file with
