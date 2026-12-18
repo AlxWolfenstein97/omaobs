@@ -186,6 +186,13 @@ PY
 grep -q 'hook_is_ours' "$here/install.sh" "$here/uninstall.sh" \
   && pass "hook ownership checks wired" || bad "hook ownership checks missing"
 
+
+# Every message names the menu row by its real label.
+label=$(grep -oE '"label": "[^"]+"' "$here/lib/omaobs.py" | grep -v Extenders | head -1 | cut -d'"' -f4)
+stale=$(grep -rhoE 'Extenders (→|>) [A-Za-z]+( [A-Z][a-z]+)?' "$here" --include=*.sh --include=*.md --include=*.py --include=*.qml \
+  | sed -E 's/Extenders (→|>) //' | sort -u | grep -vxF "$label" || true)
+[[ -n $label && -z $stale ]] && pass "messages name the menu row \"$label\"" || bad "messages name the menu row \"$label\", not: ${stale//$'\n'/, }"
+
 if (( fail )); then
   echo "omaobs check: FAILED"
   exit 1

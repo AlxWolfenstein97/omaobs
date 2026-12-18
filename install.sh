@@ -93,7 +93,7 @@ if (( ! quiet && ! assume_yes )); then
     case ${_ans:-Y} in [nN]|[nN][oO]) arm_theme_hook=0 ;; *) arm_theme_hook=1 ;; esac
   fi
   if (( ! arm_style_menu )); then
-    printf '%s' "omaobs: install Appearance → Extenders → OBS menu entry? [Y/n] "
+    printf '%s' "omaobs: install Appearance → Extenders → OBS Studio menu entry? [Y/n] "
     read -r _ans || _ans=
     case ${_ans:-Y} in [nN]|[nN][oO]) arm_style_menu=0 ;; *) arm_style_menu=1 ;; esac
   fi
@@ -155,15 +155,15 @@ pull_pkgs() {
   fi
 
   if ! command -v omarchy >/dev/null 2>&1; then
-    warn "OmaOBS needs ${missing[*]} for: Appearance → Extenders → OBS — OBS mockups + Omarchy.ovt — install manually: pacman -S ${missing[*]}"
+    warn "OmaOBS needs ${missing[*]} for: Appearance → Extenders → OBS Studio — OBS mockups + Omarchy.ovt — install manually: pacman -S ${missing[*]}"
     return 1
   fi
 
-  note "OmaOBS needs ${missing[*]} — Appearance → Extenders → OBS — OBS mockups + Omarchy.ovt"
+  note "OmaOBS needs ${missing[*]} — Appearance → Extenders → OBS Studio — OBS mockups + Omarchy.ovt"
   # Inline pkg add (interactive or --yes). Prompts stay in this TTY.
   printf '%s\n' "OmaOBS"
   printf '%s\n' "io.github.alxwolfenstein97.omaobs"
-  printf '%s\n' "Appearance → Extenders → OBS — OBS mockups + Omarchy.ovt"
+  printf '%s\n' "Appearance → Extenders → OBS Studio — OBS mockups + Omarchy.ovt"
   printf '%s\n' "────────────────────────────────"
   printf '%s\n' "Needs to install (sudo / pacman) — only packages missing on this system:"
   for pkg in "${missing[@]}"; do
@@ -316,7 +316,7 @@ else
   note "Appearance menu skipped — run: $here/tools/install-style-menu.sh"
 fi
 if (( ! quiet )); then
-  note "Appearance → Extenders → OBS is live; if the row is missing, run: omarchy-shell shell rescanPlugins"
+  note "Appearance → Extenders → OBS Studio is live; if the row is missing, run: omarchy-shell shell rescanPlugins"
 fi
 
 # ----------------------------------------------------------- initial apply/sync
@@ -346,5 +346,5 @@ if command -v omarchy >/dev/null 2>&1; then
   omarchy plugin enable "$plugin_id" >/dev/null 2>&1 || true
 fi
 
-note "done — Appearance > Extenders > OBS, or '$here/bin/omaobs switcher'"
+note "done — Appearance > Extenders > OBS Studio, or '$here/bin/omaobs switcher'"
 exit 0
