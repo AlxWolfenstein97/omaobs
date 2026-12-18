@@ -118,6 +118,9 @@ mantle, base and crust. The rest follows the map Catppuccin applies to Yami:
 - sliders and the transition bar take the accent, where Yami hard-codes blue;
 - mixer badges, links and Qt palette roles come from the same colors.
 
+On light themes, OBS's white icons would vanish, so the theme adds the
+dark-on-light icon rules from Catppuccin's Latte flavor.
+
 Volume meters use the theme's green, orange and red for the track. The peak
 is the same color 15% lighter or darker in HSL (darker on dark themes,
 lighter on light ones), as in Catppuccin's OBS theme: on Mocha and Latte the
