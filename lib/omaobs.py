@@ -1160,27 +1160,6 @@ def cmd_current(_: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_generate(args: argparse.Namespace) -> int:
-    targets = [slugify(args.theme)] if args.theme else list_theme_slugs()
-    if args.theme and theme_dir(args.theme) is None:
-        note(f"theme not found: {args.theme}")
-        return 1
-    if not targets:
-        note("no themes with colors.toml found")
-        return 1
-    # Only the selected/current palette is written into the live Omarchy.ovt;
-    # generating "all" still only prepares previews unless --theme is given,
-    # or sync writes the active desktop theme.
-    if args.theme:
-        write_ovt(args.theme)
-        print(paths()["obs_themes"] / THEME_FILE)
-        return 0
-    for slug in targets:
-        generate_preview(slug)
-    print(len(targets))
-    return 0
-
-
 def cmd_preview(args: argparse.Namespace) -> int:
     if args.theme:
         if theme_dir(args.theme) is None:
@@ -1325,10 +1304,6 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("list", help="List Omarchy theme slugs with colors.toml").set_defaults(func=cmd_list)
     sub.add_parser("current", help="Print the last applied OmaOBS theme slug").set_defaults(func=cmd_current)
-
-    generate = sub.add_parser("generate", help="Write Omarchy.ovt for a theme, or warm all previews")
-    generate.add_argument("theme", nargs="?", help="Theme slug or display name")
-    generate.set_defaults(func=cmd_generate)
 
     preview = sub.add_parser("preview", help="Render mockup PNG(s)")
     preview.add_argument("theme", nargs="?", help="Theme slug; omit for all")
