@@ -219,12 +219,19 @@ def palette_from_theme(slug: str) -> dict[str, Any]:
         text = foreground
         text_muted = dark_foreground
     else:
+        # Catppuccin's port uses one surface ladder in every flavor: surface0
+        # for buttons, inputs and borders, surface1 for hovers, surface2
+        # beyond. In a light theme those step darker, toward the text.
+        # Omarchy's light roles for them: selection is surface0, muted is
+        # surface2, and surface1 sits halfway (exact for Catppuccin Latte).
+        surface0 = parse_hex(raw.get("selection", ""), mix(background, foreground, 0.15))
+        surface1 = mix(surface0, muted, 0.5)
         grays = {
             "grey1": muted,
-            "grey2": lighten(background, 0.02),
-            "grey3": lighten(background, 0.04),
-            "grey4": lighten(background, 0.01),
-            "grey5": mix(background, darker_background, 0.25),
+            "grey2": muted,
+            "grey3": surface1,
+            "grey4": mix(surface0, surface1, 0.35),
+            "grey5": surface0,
             "grey6": background,
             "grey7": dark_background,
             "gray8": darker_background,

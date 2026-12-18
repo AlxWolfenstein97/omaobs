@@ -105,6 +105,32 @@ def main():
         if not close:
             bad += 1
             print(f"FAIL VolumeMeter {prop}: Mocha tunes it to {mocha}, OmaOBS has {got}")
+    # Exact colors, Mocha and Latte: wherever Omarchy's Catppuccin carries the
+    # very color the port's flavor file gives a role, OmaOBS must use it.
+    # Omarchy picks its own mantle and crust shades for Latte, and has no
+    # lavender, sapphire, peach, overlay1, subtext0 or rosewater: those
+    # roles follow Omarchy (the slot check above covers them).
+    for flavor, slug in (("mocha", "catppuccin"), ("latte", "catppuccin-latte")):
+        ctp = {k[6:]: resolve(v, {}) for k, v in theme_vars(
+            (here / f"catppuccin-{flavor}.ovt").read_text(encoding="utf-8")).items() if k.startswith("--ctp_")}
+        pal = omaobs.palette_from_theme(slug)
+        mine = theme_vars(omaobs.render_ovt(pal))
+        carried = {v.lower() for v in omaobs.read_colors_toml(omaobs.theme_dir(slug) / "colors.toml").values()
+                   if isinstance(v, str) and v.startswith("#")}
+        # surface1 is halfway between surface0 and surface2 in every flavor.
+        carried.add(ctp.get("surface1", "").lower())
+        for role, value in reference.items():
+            m = re.fullmatch(r"var\(--ctp_([a-z0-9]+)\)", value.strip())
+            if not m or role in ALLOWED or m.group(1) in ("mantle", "crust"):
+                continue
+            want = ctp.get(m.group(1), "").lower()
+            if want not in carried:
+                continue
+            checked += 1
+            got = resolve(mine.get(role, "(missing)"), mine)
+            if got != want:
+                bad += 1
+                print(f"FAIL {flavor} {role}: the port's {m.group(1)} is {want}, OmaOBS has {got}")
     print(f"catppuccin parity: {checked - bad}/{checked} roles match")
     return 1 if bad else 0
 

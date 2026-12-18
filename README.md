@@ -4,6 +4,8 @@
 OmaOBS gives OBS a real theme made from your Omarchy colors, and swaps it live
 every time you switch themes.**
 
+Catppuccin-inspired: the colors follow [Catppuccin's OBS theme](https://github.com/catppuccin/obs), and it works with every Omarchy theme.
+
 ![OmaOBS on Hackerman: OBS Studio in Omarchy's colors](preview.png)
 
 ## Install
