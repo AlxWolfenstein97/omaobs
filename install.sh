@@ -12,18 +12,11 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 quiet=0
 no_pkgs=0
-with_style_menu=0
-with_theme_hook=0
-arm_all=0
 assume_yes=0
 for arg in "$@"; do
   case $arg in
-    --with-style-menu) with_style_menu=1 ;;
-    --with-theme-hook) with_theme_hook=1 ;;
-    --arm-all) arm_all=1 ;;
-    --yes|-y) assume_yes=1; arm_all=1 ;;
-    --quiet) quiet=1; no_pkgs=1 ;;  # Service: no package installs; arm-all / interactive own deps
-    --no-pkgs) no_pkgs=1 ;;
+    --yes|-y) assume_yes=1 ;;
+    --quiet) quiet=1; no_pkgs=1 ;;  # the shell service never installs packages
   esac
 done
 
@@ -66,7 +59,7 @@ mkdir -p "$hooks" "$state"
 
 # --- marketplace consent: Appearance menu / theme-set hook are opt-in -----------
 # Quiet Service must not write user config unless previously armed.
-# Interactive asks; --with-style-menu / --with-theme-hook / --arm-all force.
+# Interactive asks; --yes arms both.
 # Existing hook/menu from older installs grandfather into armed-*.
 arm_theme_hook=0
 arm_style_menu=0
@@ -82,8 +75,8 @@ hook_is_ours() {
 hook_is_ours "$hooks/omaobs" && arm_theme_hook=1
 menu_file="${menu_file:-$HOME/.config/omarchy/extensions/omarchy-menu.jsonc}"
 [[ -f $menu_file ]] && grep -qF '// omaobs:start' "$menu_file" && arm_style_menu=1
-(( with_theme_hook || arm_all )) && arm_theme_hook=1
-(( with_style_menu || arm_all )) && arm_style_menu=1
+(( assume_yes )) && arm_theme_hook=1
+(( assume_yes )) && arm_style_menu=1
 [[ -f $state/armed-theme-hook ]] && arm_theme_hook=1
 [[ -f $state/armed-style-menu ]] && arm_style_menu=1
 if (( ! quiet && ! assume_yes )); then
@@ -209,7 +202,7 @@ if (( arm_theme_hook )); then
 else
   # Disarmed: drop our old hook, but never delete a file someone else wrote.
   if hook_is_ours "$hooks/omaobs"; then rm -f "$hooks/omaobs"; fi
-  note "theme-set hook skipped — run: $here/tools/install-theme-hook.sh"
+  note "theme-set hook skipped — run install.sh again to add it"
 fi
 
 if (( arm_style_menu )); then
@@ -313,7 +306,7 @@ ORPHANSCRUB
   fi
 ) 9>"$menu_lock"
 else
-  note "Appearance menu skipped — run: $here/tools/install-style-menu.sh"
+  note "Appearance menu skipped — run install.sh again to add it"
 fi
 if (( ! quiet )); then
   note "Appearance → Extenders → OBS Studio is live; if the row is missing, run: omarchy-shell shell rescanPlugins"
