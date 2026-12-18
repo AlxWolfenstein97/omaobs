@@ -187,6 +187,29 @@ grep -q 'hook_is_ours' "$here/install.sh" "$here/uninstall.sh" \
   && pass "hook ownership checks wired" || bad "hook ownership checks missing"
 
 
+# Without OBS nothing of OBS's is written; with it, a repeat switch leaves
+# user.ini alone (OBS keeps it in memory while running).
+obs_out=$(env -u OMAOBS_USER_INI -u OMAOBS_OBS_THEMES -u OMAOBS_HOME -u OMAOBS_STATE_DIR -u OMAOBS_CACHE_DIR HOME="$tmp/obshome" python3 - "$here" <<'PY'
+import sys, os, shutil
+sys.path.insert(0, sys.argv[1] + "/lib")
+import omaobs as o
+from pathlib import Path
+home = Path(os.environ["HOME"])
+o.theme_dir = lambda s: home
+real = shutil.which
+o.shutil.which = lambda n: None if n == "obs" else real(n)
+rc = o.set_theme("x", quiet=True)
+print("none" if rc == 3 and not (home / ".config/obs-studio").exists() else f"wrote rc={rc}")
+(home / ".config/obs-studio").mkdir(parents=True)
+o.ensure_obs_theme_selected()
+ini = home / ".config/obs-studio/user.ini"
+a = os.stat(ini); o.ensure_obs_theme_selected(); b = os.stat(ini)
+print("kept" if (a.st_ino, a.st_mtime_ns) == (b.st_ino, b.st_mtime_ns) else "rewrote")
+PY
+)
+[[ $(sed -n 1p <<<"$obs_out") == none ]] && pass "no OBS, nothing of OBS's written" || bad "no OBS, but OBS files written ($obs_out)"
+[[ $(sed -n 2p <<<"$obs_out") == kept ]] && pass "a repeat switch leaves user.ini alone" || bad "user.ini rewritten on a repeat switch ($obs_out)"
+
 # Every message names the menu row by its real label.
 label=$(grep -oE '"label": "[^"]+"' "$here/lib/omaobs.py" | grep -v Extenders | head -1 | cut -d'"' -f4)
 stale=$(grep -rhoE 'Extenders (→|>) [A-Za-z]+( [A-Z][a-z]+)?' "$here" --include=*.sh --include=*.md --include=*.py --include=*.qml \

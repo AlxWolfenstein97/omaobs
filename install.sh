@@ -62,7 +62,7 @@ if [[ -f $state/uninstalled ]]; then
 fi
 
 
-mkdir -p "$hooks" "$state" "$HOME/.config/obs-studio/themes"
+mkdir -p "$hooks" "$state"
 
 # --- marketplace consent: Appearance menu / theme-set hook are opt-in -----------
 # Quiet Service must not write user config unless previously armed.
@@ -324,12 +324,13 @@ fi
 # machine (fresh plugin add), then the theme-set hook keeps OBS in step.
 if command -v omarchy >/dev/null 2>&1; then
   if (( ! quiet )) || { [[ ! -f $state/synced ]] && (( arm_theme_hook )); }; then
-    if "$here/bin/omaobs-sync" --quiet >/dev/null 2>&1; then
-      touch "$state/synced"
-      note "synced OBS theme to current Omarchy palette"
-    else
-      warn "initial sync skipped (no current theme yet?)"
-    fi
+    "$here/bin/omaobs-sync" --quiet >/dev/null 2>&1
+    case $? in
+      0) touch "$state/synced"; note "synced OBS theme to current Omarchy palette" ;;
+      # No OBS yet: nothing written. Each login tries again until it's there.
+      3) note "OBS isn't installed yet (omarchy pkg add obs-studio); it's themed at the next theme switch or login" ;;
+      *) warn "initial sync skipped (no current theme yet?)" ;;
+    esac
   fi
 else
   warn "omarchy not on PATH; run 'omaobs sync' after your next theme set"

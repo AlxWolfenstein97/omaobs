@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -659,6 +660,12 @@ def ensure_obs_theme_selected() -> bool:
 
     appearance = parser["Appearance"]
     previous = appearance.get("Theme", "")
+    # Written only when something changes: OBS keeps user.ini in memory while
+    # it runs and writes it back on exit, so every needless rewrite is one
+    # more chance to cross it.
+    if (previous == THEME_ID and appearance.get("AutoReload") == "true"
+            and "FontScale" in appearance and "Density" in appearance):
+        return False
     appearance["Theme"] = THEME_ID
     appearance["AutoReload"] = "true"
 
@@ -680,6 +687,11 @@ def ensure_obs_theme_selected() -> bool:
             os.unlink(buf.name)
 
     return previous != THEME_ID
+
+
+def obs_present() -> bool:
+    """OBS is installed, or has a config folder of its own already."""
+    return shutil.which("obs") is not None or paths()["user_ini"].parent.is_dir()
 
 
 def obs_running() -> bool:
@@ -713,6 +725,12 @@ def set_theme(slug: str, *, quiet: bool = False) -> int:
         note(f"theme not found: {slug}")
         return 1
 
+    if not obs_present():
+        # No OBS: nothing of OBS's is written. Install OBS and the next theme
+        # switch or login themes it.
+        if not quiet:
+            note("OBS isn't installed (omarchy pkg add obs-studio); nothing to theme yet")
+        return 3
     ovt = write_ovt(slug)
     theme_changed = ensure_obs_theme_selected()
 

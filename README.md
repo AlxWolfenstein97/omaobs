@@ -28,7 +28,9 @@ the picker's pictures) isn't installed yet, it offers to install that too. Add
 `--yes` to answer yes to everything.
 
 If OBS was open while you installed, restart it once so it finds the new
-theme. After that, theme switches show up in OBS straight away.
+theme. After that, theme switches show up in OBS straight away. Installed
+OBS after OmaOBS? It's themed at your next theme switch or login; until then
+nothing of OBS's is written.
 
 ## Use it
 
@@ -80,7 +82,8 @@ longer story of the family.
   that id is ever removed.
 - **Two keys in `~/.config/obs-studio/user.ini`**, under `[Appearance]`:
   `Theme` set to that id and `AutoReload=true`, so OBS reloads the theme file
-  when it changes. If the section had no `FontScale` or `Density`, OBS's
+  when it changes. The file is only rewritten when one of these needs to
+  change, since OBS keeps it in memory while it runs. If the section had no `FontScale` or `Density`, OBS's
   defaults (10 and 1) are written too. Uninstall removes `Theme` only while it
   still points at OmaOBS.
 - **The Appearance menu entry**, between `// omaobs:start` markers. Install
@@ -188,3 +191,5 @@ bash ~/.config/omarchy/plugins/io.github.alxwolfenstein97.omaobs/check.sh
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+What was checked in the last audit, and how to check it again: [AUDIT.md](AUDIT.md).
