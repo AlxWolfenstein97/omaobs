@@ -63,6 +63,12 @@ Removing it deletes the Omarchy theme and, if OBS was still set to it, puts
 OBS back on its default theme. Your scenes and settings aren't touched. OBS
 stays installed.
 
+## Good to know
+
+- **Updating:** `omarchy plugin update` brings the newest version;
+  `omarchy update` doesn't update plugins. There's nothing to run after:
+  the shell reloads its plugins and OmaOBS picks up from there.
+
 ## Siblings
 
 Same idea for other parts of the desktop, one plugin each:
