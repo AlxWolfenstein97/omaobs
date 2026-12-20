@@ -41,7 +41,8 @@ nothing of OBS's is written.
 - **Pick a look by hand** in **Appearance > Extenders > OBS Studio**. It's the same
   image picker as Theme and Background, with one picture per installed theme.
 - **Mix themes.** Pick a different theme there than your desktop's, and OBS
-  keeps it when you change the desktop theme. Pick your desktop's own theme
+  keeps it when you change the desktop theme, so it stays the same while you
+  try themes on the desktop you're streaming. Pick your desktop's own theme
   again, or run `omaobs follow`, to follow it once more.
 
 Each picture shows OBS in the middle of a stream, in that theme's colors, with
