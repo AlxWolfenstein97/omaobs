@@ -1,0 +1,7 @@
+# The Catppuccin files this plugin's checks compare against: repository,
+# path there, our copy (or, with no copy kept, the file's git blob id), and
+# how many note lines sit on top of our copy.
+# .github/workflows/upstream.yml compares them every week.
+obs themes/Catppuccin_Latte.ovt tests/catppuccin-latte.ovt 1
+obs themes/Catppuccin_Mocha.ovt tests/catppuccin-mocha.ovt 1
+obs themes/Catppuccin.obt tests/catppuccin-reference.obt 1

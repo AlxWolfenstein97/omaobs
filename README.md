@@ -203,6 +203,8 @@ omaobs current              # the theme last applied
 bash ~/.config/omarchy/plugins/io.github.alxwolfenstein97.omaobs/check.sh
 ```
 
+A weekly job also compares the Catppuccin files those checks use with Catppuccin's current OBS theme (`tests/upstream.txt`), so a change on their side shows up on its own.
+
 ### Credits
 
 - [Catppuccin's OBS theme](https://github.com/catppuccin/obs): the color map, and the light icon rules in `lib/light-icons.css` (MIT).
