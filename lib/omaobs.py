@@ -16,7 +16,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -623,17 +622,6 @@ VolumeMeter {{
     return ovt
 
 
-def contextlib_suppress(*exceptions):
-    class _Suppress:
-        def __enter__(self):
-            return None
-
-        def __exit__(self, exc_type, exc, tb):
-            return exc_type is not None and issubclass(exc_type, exceptions)
-
-    return _Suppress()
-
-
 def write_ovt(slug: str) -> Path:
     palette = palette_from_theme(slug)
     target = paths()["obs_themes"] / THEME_FILE
@@ -675,18 +663,12 @@ def ensure_obs_theme_selected() -> bool:
     appearance.setdefault("FontScale", "10")
     appearance.setdefault("Density", "1")
 
-    buf = tempfile.NamedTemporaryFile(
-        "w", encoding="utf-8", delete=False, dir=ini_path.parent, prefix=".user.ini."
-    )
-    try:
-        with buf:
-            parser.write(buf, space_around_delimiters=False)
-            buf.flush()
-            os.fsync(buf.fileno())
-        os.replace(buf.name, ini_path)
-    finally:
-        with contextlib_suppress(FileNotFoundError):
-            os.unlink(buf.name)
+    # omakit's atomic_write follows a link (a user.ini kept in a dotfiles
+    # folder stays linked) and keeps the file's permissions.
+    import io
+    text = io.StringIO()
+    parser.write(text, space_around_delimiters=False)
+    atomic_write(ini_path, text.getvalue())
 
     return previous != THEME_ID
 
